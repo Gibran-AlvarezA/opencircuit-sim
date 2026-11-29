@@ -25,7 +25,7 @@ Uso:
   opencircuit --instrucciones <x.json>  instrucciones de armado en Markdown
   opencircuit --bom <x.json>          lista de materiales en CSV
   opencircuit --screenshot <x.png>    guarda una captura de la ventana y sale
-  opencircuit --pestana armado|ia     abre en esa pestaña
+  opencircuit --pestana inicio|armado|ia  abre en esa pestaña
   opencircuit --paso <n>              abre en el paso n de las instrucciones
   opencircuit --panel grupos          abre el panel de grupos
   opencircuit --grupo <carpeta>       enfoca un grupo al abrir
@@ -80,9 +80,12 @@ fn main() {
     }
     let shot = get("--screenshot").map(PathBuf::from);
     let tab = match get("--pestana").as_deref() {
+        Some("inicio") => Tab::Inicio,
         Some("armado") => Tab::Armado,
         Some("ia") => Tab::Ia,
-        _ => Tab::Protoboard,
+        Some(_) => Tab::Protoboard,
+        None if shot.is_none() => Tab::Inicio,
+        None => Tab::Protoboard,
     };
     let lado = if get("--panel").as_deref() == Some("grupos") {
         LadoPanel::Grupos
@@ -230,6 +233,30 @@ fn card(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
         });
 }
 
+fn home_card(ui: &mut egui::Ui, title: &str, desc: &str, action: &str) -> bool {
+    let mut clicked = false;
+    egui::Frame::new()
+        .fill(CARD)
+        .corner_radius(egui::CornerRadius::same(8))
+        .inner_margin(egui::Margin::same(10))
+        .show(ui, |ui| {
+            ui.set_width(250.0);
+            ui.set_min_height(84.0);
+            ui.vertical(|ui| {
+                ui.label(RichText::new(title).strong().size(16.0));
+                ui.label(RichText::new(desc).small().color(MUTED));
+                ui.add_space(6.0);
+                clicked = ui
+                    .add_sized(
+                        [ui.available_width(), 26.0],
+                        egui::Button::new(RichText::new(action).size(13.5)),
+                    )
+                    .clicked();
+            });
+        });
+    clicked
+}
+
 fn padre_colapsado(f: &str, colapsadas: &HashSet<String>) -> bool {
     let mut p = f;
     while let Some(i) = p.rfind('/') {
@@ -243,9 +270,24 @@ fn padre_colapsado(f: &str, colapsadas: &HashSet<String>) -> bool {
 
 #[derive(PartialEq, Clone, Copy)]
 enum Tab {
+    Inicio,
     Protoboard,
     Armado,
     Ia,
+}
+
+#[derive(PartialEq, Clone, Copy)]
+enum DialogMode {
+    Abrir,
+    Guardar,
+}
+
+struct FileDialog {
+    mode: DialogMode,
+    dir: PathBuf,
+    name: String,
+    msg: String,
+    confirmar: bool,
 }
 
 #[derive(PartialEq, Clone, Copy)]
@@ -300,6 +342,9 @@ struct App {
     tool: Tool,
     chip_model: String,
     res_val: f64,
+    cap_val: f64,
+    src_v: f64,
+    src_a: f64,
     led_color: String,
     wire_color: String,
     label_name: String,
@@ -328,10 +373,27 @@ struct App {
     onboarding: bool,
     shot: Option<PathBuf>,
     frames: u32,
+    dialog: Option<FileDialog>,
+    recientes: Vec<PathBuf>,
 }
 
 fn mtime(p: &Path) -> Option<SystemTime> {
     std::fs::metadata(p).and_then(|m| m.modified()).ok()
+}
+
+fn recientes_path() -> PathBuf {
+    archivo_por_defecto().with_file_name("recientes.json")
+}
+
+fn cargar_recientes() -> Vec<PathBuf> {
+    std::fs::read_to_string(recientes_path())
+        .ok()
+        .and_then(|s| serde_json::from_str::<Vec<PathBuf>>(&s).ok())
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|p| p.exists())
+        .take(8)
+        .collect()
 }
 
 fn autosave_path(file: &Path) -> PathBuf {
@@ -427,6 +489,7 @@ fn layer(t: Tipo) -> u8 {
         Tipo::Fuente => 7,
         Tipo::Potenciometro => 8,
         Tipo::Pulsador => 9,
+        Tipo::Capacitor => 10,
     }
 }
 
@@ -454,6 +517,9 @@ impl App {
             tool: Tool::Select,
             chip_model: "74HC08".into(),
             res_val: 330.0,
+            cap_val: 100.0,
+            src_v: 5.0,
+            src_a: 1.0,
             led_color: "rojo".into(),
             wire_color: "rojo".into(),
             label_name: "X".into(),
@@ -480,6 +546,8 @@ impl App {
             onboarding: fresh && shot.is_none(),
             shot,
             frames: 0,
+            dialog: None,
+            recientes: cargar_recientes(),
         };
         app.recompute();
         App::ordenar_cables(&mut app.circ);
@@ -608,6 +676,232 @@ impl App {
         self.grupo = None;
         self.solo_grupo = false;
         self.status = msg;
+    }
+
+    fn recordar(&mut self, path: &Path) {
+        self.recientes.retain(|p| p != path);
+        self.recientes.insert(0, path.to_path_buf());
+        self.recientes.truncate(6);
+        let p = recientes_path();
+        if let Some(dir) = p.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        if let Ok(s) = serde_json::to_string_pretty(&self.recientes) {
+            let _ = std::fs::write(p, s);
+        }
+    }
+
+    fn abrir_archivo(&mut self, path: PathBuf) {
+        match cargar(&path) {
+            Ok(c) => {
+                let n = c.nombre.clone();
+                self.circ = c;
+                self.file = path.clone();
+                self.mtime = mtime(&path);
+                self.undo.clear();
+                self.redo.clear();
+                self.sel.clear();
+                self.selected = None;
+                self.pending = None;
+                self.zoom = 1.0;
+                self.pan = egui::Vec2::ZERO;
+                self.paso = 0;
+                self.paso_visto = 0;
+                self.dialog = None;
+                self.autosave_pending = None;
+                self.conflict = None;
+                self.autosave_next = 0.0;
+                self.recompute();
+                self.status = format!("Abierto «{n}»: {}", path.display());
+                self.recordar(&path);
+            }
+            Err(e) => {
+                if let Some(d) = &mut self.dialog {
+                    d.msg = format!("No pude abrirlo: {e}");
+                } else {
+                    self.status = format!("No pude abrir el circuito: {e}");
+                }
+            }
+        }
+    }
+
+    fn guardar_como(&mut self, mut path: PathBuf) {
+        if path.extension().is_none() {
+            path.set_extension("json");
+        }
+        match guardar(&path, &self.circ) {
+            Ok(()) => {
+                self.file = path.clone();
+                self.mtime = mtime(&path);
+                self.dialog = None;
+                self.recordar(&path);
+                self.status = format!("Guardado en {}", path.display());
+            }
+            Err(e) => {
+                if let Some(d) = &mut self.dialog {
+                    d.msg = format!("No pude guardarlo: {e}");
+                } else {
+                    self.status = format!("No pude guardar el circuito: {e}");
+                }
+            }
+        }
+    }
+
+    fn abrir_dialogo(&mut self, mode: DialogMode) {
+        let dir = self
+            .file
+            .parent()
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| PathBuf::from("."));
+        let name = self
+            .file
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("circuito.json")
+            .to_string();
+        self.dialog = Some(FileDialog {
+            mode,
+            dir,
+            name,
+            msg: String::new(),
+            confirmar: false,
+        });
+    }
+
+    fn dialog_window(&mut self, ctx: &egui::Context) {
+        let Some(d) = self.dialog.as_mut() else {
+            return;
+        };
+        let (mut abrir, mut guardar, mut cancelar) = (None, false, false);
+        egui::Window::new(match d.mode {
+            DialogMode::Abrir => "Abrir circuito",
+            DialogMode::Guardar => "Guardar circuito como",
+        })
+        .collapsible(false)
+        .resizable(true)
+        .default_width(560.0)
+        .show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                if ui.button("⬆ Subir").clicked() {
+                    if let Some(p) = d.dir.parent() {
+                        d.dir = p.to_path_buf();
+                        d.confirmar = false;
+                    }
+                }
+                ui.label(
+                    RichText::new(d.dir.display().to_string())
+                        .small()
+                        .color(MUTED),
+                );
+            });
+            ui.separator();
+            let mut items: Vec<(PathBuf, String, bool)> = std::fs::read_dir(&d.dir)
+                .map(|rd| {
+                    rd.filter_map(|e| e.ok())
+                        .filter_map(|e| {
+                            let p = e.path();
+                            let name = p.file_name()?.to_str()?.to_string();
+                            let is_dir = p.is_dir();
+                            if !is_dir && p.extension().and_then(|x| x.to_str()) != Some("json") {
+                                return None;
+                            }
+                            Some((p, name, is_dir))
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
+            items.sort_by(|a, b| (!a.2, a.1.to_lowercase()).cmp(&(!b.2, b.1.to_lowercase())));
+            egui::ScrollArea::vertical()
+                .max_height(300.0)
+                .show(ui, |ui| {
+                    for (p, name, is_dir) in items {
+                        if is_dir {
+                            if ui.selectable_label(false, format!("📁 {name}")).clicked() {
+                                d.dir = p;
+                                d.confirmar = false;
+                            }
+                        } else {
+                            let r = ui.selectable_label(d.name == name, format!("📄 {name}"));
+                            if r.clicked() {
+                                d.name = name;
+                                d.confirmar = false;
+                            }
+                            if d.mode == DialogMode::Abrir && r.double_clicked() {
+                                abrir = Some(p);
+                            }
+                        }
+                    }
+                });
+            ui.separator();
+            ui.horizontal(|ui| {
+                ui.label("Archivo:");
+                let r = ui.add(
+                    egui::TextEdit::singleline(&mut d.name)
+                        .desired_width(320.0)
+                        .hint_text("mi_circuito.json"),
+                );
+                if r.changed() {
+                    d.confirmar = false;
+                    d.msg.clear();
+                }
+            });
+            ui.horizontal(|ui| match d.mode {
+                DialogMode::Abrir => {
+                    if ui.button("Abrir").clicked() {
+                        abrir = Some(d.dir.join(d.name.trim()));
+                    }
+                    if ui.button("Cancelar").clicked() {
+                        cancelar = true;
+                    }
+                }
+                DialogMode::Guardar => {
+                    let etiqueta = if d.confirmar { "Reemplazar" } else { "Guardar" };
+                    if ui.button(etiqueta).clicked() {
+                        guardar = true;
+                    }
+                    if ui.button("Cancelar").clicked() {
+                        cancelar = true;
+                    }
+                }
+            });
+            if !d.msg.is_empty() {
+                ui.label(RichText::new(&d.msg).small().color(DANGER));
+            }
+            ui.label(
+                RichText::new(
+                    "Los circuitos son archivos .json; también los puede editar un agente de IA.",
+                )
+                .small()
+                .color(MUTED),
+            );
+        });
+        if cancelar {
+            self.dialog = None;
+        } else if let Some(p) = abrir {
+            self.abrir_archivo(p);
+        } else if guardar {
+            let target = self
+                .dialog
+                .as_ref()
+                .map(|d| d.dir.join(d.name.trim()))
+                .filter(|p| p.file_name().is_some_and(|n| !n.is_empty()));
+            if let Some(p) = target {
+                let confirmado = self.dialog.as_ref().is_some_and(|d| d.confirmar);
+                if p.exists() && !confirmado {
+                    if let Some(d) = &mut self.dialog {
+                        d.confirmar = true;
+                        d.msg = format!(
+                            "Ya existe {}. Pulsa Reemplazar para sobrescribirlo.",
+                            p.display()
+                        );
+                    }
+                } else {
+                    self.guardar_como(p);
+                }
+            } else if let Some(d) = &mut self.dialog {
+                d.msg = "Escribe un nombre de archivo.".into();
+            }
+        }
     }
 
     fn onboarding_window(&mut self, ctx: &egui::Context) {
@@ -1074,7 +1368,11 @@ impl App {
         let mut c = Comp::nuevo(&self.circ.next_id(t.prefix()), t, &[]);
         match t {
             Tipo::Resistencia => c.valor = Some(self.res_val),
-            Tipo::Fuente => c.valor = Some(5.0),
+            Tipo::Fuente => {
+                c.valor = Some(self.src_v);
+                c.amperios = Some(self.src_a);
+            }
+            Tipo::Capacitor => c.valor = Some(self.cap_val),
             Tipo::Led => c.color = Some(self.led_color.clone()),
             Tipo::Cable => c.color = Some(self.wire_color.clone()),
             Tipo::Chip => c.modelo = Some(self.chip_model.clone()),
@@ -1783,7 +2081,7 @@ impl App {
                 .width(60.0)
                 .selected_text(n.to_string())
                 .show_ui(ui, |ui| {
-                    for x in [30, MAX_COLS] {
+                    for x in [17, 30, 45, MAX_COLS] {
                         ui.selectable_value(&mut n, x, x.to_string());
                     }
                 });
@@ -1806,6 +2104,54 @@ impl App {
             "Haz clic en una pieza para quitarla",
         );
         section(ui, "Piezas");
+        self.tool_btn(
+            ui,
+            Tool::Place(Tipo::Fuente),
+            "Fuente variable",
+            "Alimentación: + y -. Ajusta voltaje y límite de corriente",
+        );
+        ui.horizontal(|ui| {
+            ui.label("Voltaje:");
+            let mut v = self.src_v;
+            egui::ComboBox::from_id_salt("srcv")
+                .width(74.0)
+                .selected_text(format!("{v:.1} V"))
+                .show_ui(ui, |ui| {
+                    for x in VOLTS {
+                        ui.selectable_value(&mut v, *x, format!("{x:.1} V"));
+                    }
+                });
+            ui.add(
+                egui::DragValue::new(&mut v)
+                    .range(0.5..=24.0)
+                    .speed(0.05)
+                    .max_decimals(2)
+                    .suffix(" V"),
+            )
+            .on_hover_text("Voltaje de la fuente nueva (0,5 a 24 V)");
+            self.src_v = v;
+        });
+        ui.horizontal(|ui| {
+            ui.label("Límite:");
+            let mut a = self.src_a;
+            egui::ComboBox::from_id_salt("srca")
+                .width(74.0)
+                .selected_text(format!("{a:.2} A"))
+                .show_ui(ui, |ui| {
+                    for x in AMPS {
+                        ui.selectable_value(&mut a, *x, format!("{x:.2} A"));
+                    }
+                });
+            ui.add(
+                egui::DragValue::new(&mut a)
+                    .range(0.01..=10.0)
+                    .speed(0.01)
+                    .max_decimals(2)
+                    .suffix(" A"),
+            )
+            .on_hover_text("Corriente máxima de la fuente nueva (0,01 a 10 A)");
+            self.src_a = a;
+        });
         self.tool_btn(
             ui,
             Tool::Place(Tipo::Cable),
@@ -1832,6 +2178,39 @@ impl App {
                     ui.selectable_value(&mut self.res_val, *v, fmt_ohm(*v));
                 }
             });
+        ui.horizontal(|ui| {
+            ui.label("Personalizado:");
+            ui.add(
+                egui::DragValue::new(&mut self.res_val)
+                    .range(1.0..=10_000_000.0)
+                    .speed(10.0)
+                    .max_decimals(0)
+                    .suffix(" Ω"),
+            );
+        });
+        self.tool_btn(
+            ui,
+            Tool::Place(Tipo::Capacitor),
+            "Capacitor",
+            "Almacena carga; en corriente continua se comporta como circuito abierto",
+        );
+        egui::ComboBox::from_id_salt("cap")
+            .selected_text(format!("Valor: {}", fmt_faradios(self.cap_val)))
+            .show_ui(ui, |ui| {
+                for v in CAP_VALS {
+                    ui.selectable_value(&mut self.cap_val, *v, fmt_faradios(*v));
+                }
+            });
+        ui.horizontal(|ui| {
+            ui.label("Personalizado:");
+            ui.add(
+                egui::DragValue::new(&mut self.cap_val)
+                    .range(0.001..=100_000.0)
+                    .speed(1.0)
+                    .max_decimals(3)
+                    .suffix(" µF"),
+            );
+        });
         self.tool_btn(
             ui,
             Tool::Place(Tipo::Led),
@@ -1850,6 +2229,18 @@ impl App {
             Tool::Place(Tipo::Interruptor),
             "Interruptor",
             "Abre o cierra el paso de corriente",
+        );
+        self.tool_btn(
+            ui,
+            Tool::Place(Tipo::Potenciometro),
+            "Potenciómetro",
+            "Resistencia variable de 3 terminales (ajusta la posición en sus datos)",
+        );
+        self.tool_btn(
+            ui,
+            Tool::Place(Tipo::Pulsador),
+            "Pulsador",
+            "Botón momentáneo: conduce solo mientras lo mantienes presionado",
         );
         self.tool_btn(
             ui,
@@ -1889,12 +2280,6 @@ impl App {
                     );
                 }
             });
-        self.tool_btn(
-            ui,
-            Tool::Place(Tipo::Fuente),
-            "Fuente 5 V",
-            "Alimentación: + y -",
-        );
         section(ui, "Etiquetas y cables");
         let todos = |c: &Circuito, t: Tipo| {
             c.componentes
@@ -2473,7 +2858,48 @@ impl App {
                                 ui.selectable_value(&mut v, *x, fmt_ohm(*x));
                             }
                         });
+                    ui.add(
+                        egui::DragValue::new(&mut v)
+                            .range(1.0..=10_000_000.0)
+                            .speed(10.0)
+                            .max_decimals(0)
+                            .suffix(" Ω"),
+                    )
+                    .on_hover_text("Valor personalizado (1 Ω a 10 MΩ)");
                     ui.label(format!("Bandas: {}", instr::bandas(v).join(", ")));
+                    n.valor = Some(v);
+                }
+                Tipo::Capacitor => {
+                    let mut v = c.microfaradios();
+                    egui::ComboBox::from_id_salt("selcap")
+                        .selected_text(fmt_faradios(v))
+                        .show_ui(ui, |ui| {
+                            for x in CAP_VALS {
+                                ui.selectable_value(&mut v, *x, fmt_faradios(*x));
+                            }
+                        });
+                    ui.add(
+                        egui::DragValue::new(&mut v)
+                            .range(0.001..=100_000.0)
+                            .speed(1.0)
+                            .max_decimals(3)
+                            .suffix(" µF"),
+                    )
+                    .on_hover_text("Valor personalizado en microfaradios");
+                    if let Some(s) = self.sim.capacitor(&c.id) {
+                        ui.label(format!(
+                            "{} · en continua: circuito abierto · {:.2} V entre sus terminales",
+                            fmt_faradios(s.uf),
+                            s.volts
+                        ));
+                    }
+                    ui.label(
+                        RichText::new(
+                            "Para descargarlo, desconéctalo y únelo a una resistencia de 1 kΩ.",
+                        )
+                        .small()
+                        .color(MUTED),
+                    );
                     n.valor = Some(v);
                 }
                 Tipo::Led | Tipo::Cable => {
@@ -2536,19 +2962,52 @@ impl App {
                     )
                     .on_hover_text("Arrastra o escribe el voltaje (0,5 a 24 V)");
                     n.valor = Some((v * 100.0).round() / 100.0);
+                    let mut a = c.amperios();
+                    egui::ComboBox::from_id_salt("sela")
+                        .selected_text(format!("Límite {a:.2} A"))
+                        .show_ui(ui, |ui| {
+                            for x in AMPS {
+                                ui.selectable_value(&mut a, *x, format!("{x:.2} A"));
+                            }
+                        });
+                    ui.add(
+                        egui::DragValue::new(&mut a)
+                            .range(0.01..=10.0)
+                            .speed(0.01)
+                            .max_decimals(2)
+                            .suffix(" A"),
+                    )
+                    .on_hover_text("Corriente máxima que puede entregar (0,01 a 10 A)");
+                    n.amperios = Some(a);
+                    if let Some(s) = self.sim.fuente(&c.id) {
+                        ui.label(format!(
+                            "Carga estimada: {:.2} A de {:.2} A disponibles.",
+                            s.amps, s.limite
+                        ));
+                    }
                 }
                 Tipo::Potenciometro => {
                     let mut pos = c.posicion();
+                    let mut total = c.ohmios();
+                    ui.add(
+                        egui::DragValue::new(&mut total)
+                            .range(100.0..=1_000_000.0)
+                            .speed(100.0)
+                            .max_decimals(0)
+                            .suffix(" Ω"),
+                    )
+                    .on_hover_text("Resistencia total del potenciómetro");
                     ui.add(
                         egui::Slider::new(&mut pos, 0.0..=1.0)
                             .text("posición")
                             .custom_formatter(|v, _| format!("{:.0}%", v * 100.0)),
                     );
+                    let vs = self.sim.fuentes.first().map(|f| f.volts).unwrap_or(5.0);
                     ui.label(format!(
-                        "Valor: {} · cursor a {:.2} V si está entre 5 V y GND",
-                        fmt_ohm(c.ohmios()),
-                        pos * 5.0
+                        "Cursor a {:.2} V si sus extremos están entre {vs:.1} V y GND",
+                        pos * vs
                     ));
+                    n.valor = Some(total);
                     n.posicion = Some(pos);
                 }
                 Tipo::Pulsador => {
@@ -2872,6 +3331,126 @@ impl App {
             });
     }
 
+    fn inicio_panel(&mut self, ui: &mut egui::Ui) {
+        ui.add_space(14.0);
+        ui.heading(RichText::new("OpenCircuit").size(30.0));
+        ui.label(
+            RichText::new("Simula circuitos, aprende a armarlos en la protoboard y compártelos con agentes de IA.")
+                .color(MUTED),
+        );
+        ui.add_space(12.0);
+        ui.label(
+            RichText::new(format!(
+                "Circuito actual: {} · {}",
+                self.circ.nombre,
+                self.file.display()
+            ))
+            .small()
+            .color(MUTED),
+        );
+        ui.add_space(8.0);
+        egui::Grid::new("inicio")
+            .num_columns(3)
+            .spacing([12.0, 12.0])
+            .show(ui, |ui| {
+                if home_card(
+                    ui,
+                    "Continuar",
+                    "Vuelve a la protoboard y sigue editando el circuito actual.",
+                    "Abrir simulador",
+                ) {
+                    self.tab = Tab::Protoboard;
+                }
+                if home_card(
+                    ui,
+                    "Circuito nuevo",
+                    "Empieza de cero con una protoboard vacía.",
+                    "Crear",
+                ) {
+                    self.set_circuit(
+                        Circuito {
+                            nombre: "Mi circuito".into(),
+                            ..Default::default()
+                        },
+                        "Protoboard vacía. Empieza por la fuente.".into(),
+                    );
+                    self.tab = Tab::Protoboard;
+                }
+                if home_card(
+                    ui,
+                    "Abrir archivo",
+                    "Carga un circuito guardado en tu equipo.",
+                    "Elegir archivo",
+                ) {
+                    self.abrir_dialogo(DialogMode::Abrir);
+                }
+                ui.end_row();
+                if home_card(
+                    ui,
+                    "Guardar como",
+                    "Guarda una copia con otro nombre o en otra carpeta.",
+                    "Guardar copia",
+                ) {
+                    self.abrir_dialogo(DialogMode::Guardar);
+                }
+                if home_card(
+                    ui,
+                    "Instrucciones",
+                    "Guía paso a paso para armar el circuito físicamente.",
+                    "Ver pasos",
+                ) {
+                    self.tab = Tab::Armado;
+                    self.paso = 0;
+                    self.paso_visto = usize::MAX;
+                }
+                if home_card(
+                    ui,
+                    "Agentes de IA",
+                    "Formato JSON, guía y conexión MCP para que una IA arme circuitos.",
+                    "Ver guía",
+                ) {
+                    self.tab = Tab::Ia;
+                }
+                ui.end_row();
+                if home_card(
+                    ui,
+                    "Primer circuito",
+                    "Tutorial corto: enciende un LED con una resistencia.",
+                    "Empezar tutorial",
+                ) {
+                    self.onboarding = true;
+                }
+                ui.end_row();
+            });
+        section(ui, "Ejemplos listos");
+        ui.horizontal_wrapped(|ui| {
+            for e in ejemplos() {
+                if ui.button(&e.nombre).clicked() {
+                    let n = e.nombre.clone();
+                    self.set_circuit(e, format!("Ejemplo «{n}» cargado."));
+                    self.tab = Tab::Protoboard;
+                }
+            }
+        });
+        if !self.recientes.is_empty() {
+            section(ui, "Recientes");
+            let lista: Vec<PathBuf> = self.recientes.clone();
+            for p in lista {
+                let nombre = p
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("circuito.json");
+                if ui
+                    .selectable_label(false, format!("📄 {nombre}  ·  {}", p.display()))
+                    .clicked()
+                {
+                    self.abrir_archivo(p);
+                    self.tab = Tab::Protoboard;
+                }
+            }
+        }
+    }
+
     fn ia_panel(&mut self, ui: &mut egui::Ui) {
         let exe = std::env::current_exe()
             .map(|p| p.display().to_string())
@@ -3010,6 +3589,22 @@ impl eframe::App for App {
             if redo {
                 self.redo_last();
             }
+            let (guardar, guardar_como, abrir) = ctx.input(|i| {
+                (
+                    i.modifiers.command && !i.modifiers.shift && i.key_pressed(egui::Key::S),
+                    i.modifiers.command && i.modifiers.shift && i.key_pressed(egui::Key::S),
+                    i.modifiers.command && i.key_pressed(egui::Key::O),
+                )
+            });
+            if guardar_como {
+                self.abrir_dialogo(DialogMode::Guardar);
+            } else if guardar {
+                self.save();
+                self.status = format!("Guardado en {}", self.file.display());
+            }
+            if abrir {
+                self.abrir_dialogo(DialogMode::Abrir);
+            }
             if centrar {
                 if let Some(g) = self.grupo.clone() {
                     self.centrar_grupo(&g);
@@ -3046,7 +3641,48 @@ impl eframe::App for App {
                 ui.horizontal(|ui| {
                     ui.label(RichText::new("OpenCircuit").strong().size(19.0));
                     ui.add_space(4.0);
+                    ui.menu_button(RichText::new("Archivo").size(14.0), |ui| {
+                        if ui.button("Abrir…").clicked() {
+                            self.abrir_dialogo(DialogMode::Abrir);
+                            ui.close_menu();
+                        }
+                        if ui.button("Guardar como…").clicked() {
+                            self.abrir_dialogo(DialogMode::Guardar);
+                            ui.close_menu();
+                        }
+                        if ui.button("Guardar ahora").clicked() {
+                            self.save();
+                            self.status = format!("Guardado en {}", self.file.display());
+                            ui.close_menu();
+                        }
+                        ui.separator();
+                        ui.menu_button("Recientes", |ui| {
+                            if self.recientes.is_empty() {
+                                ui.label(
+                                    RichText::new("Todavía no hay archivos.")
+                                        .small()
+                                        .color(MUTED),
+                                );
+                            }
+                            let lista: Vec<PathBuf> = self.recientes.clone();
+                            for p in lista {
+                                let nombre = p
+                                    .file_name()
+                                    .and_then(|s| s.to_str())
+                                    .unwrap_or("circuito.json");
+                                if ui
+                                    .button(nombre)
+                                    .on_hover_text(p.display().to_string())
+                                    .clicked()
+                                {
+                                    self.abrir_archivo(p);
+                                    ui.close_menu();
+                                }
+                            }
+                        });
+                    });
                     for (t, name) in [
+                        (Tab::Inicio, "Inicio"),
                         (Tab::Protoboard, "Protoboard y simulación"),
                         (Tab::Armado, "Instrucciones de armado"),
                         (Tab::Ia, "Agentes de IA"),
@@ -3133,6 +3769,7 @@ impl eframe::App for App {
                 });
             });
         self.onboarding_window(ctx);
+        self.dialog_window(ctx);
         egui::TopBottomPanel::bottom("status")
             .frame(
                 egui::Frame::new()
@@ -3165,6 +3802,11 @@ impl eframe::App for App {
             });
 
         match self.tab {
+            Tab::Inicio => {
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    egui::ScrollArea::vertical().show(ui, |ui| self.inicio_panel(ui));
+                });
+            }
             Tab::Protoboard => {
                 egui::SidePanel::left("tools")
                     .resizable(false)

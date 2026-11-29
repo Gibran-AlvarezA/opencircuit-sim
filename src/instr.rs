@@ -111,7 +111,7 @@ pub fn instrucciones(c: &Circuito, sim: &Sim, tabla: Option<&Tabla>) -> Vec<Paso
         ));
     }
     for (x, _) in de(Tipo::Fuente) {
-        mat.push(format!("1 fuente de {:.1} V de corriente continua ({}) con un cable rojo (+) y uno negro (-). Sirve un módulo de alimentación para protoboard, un cargador USB de 5 V con cables o un portapilas.", x.voltios(), x.id));
+        mat.push(format!("1 fuente de {:.1} V de corriente continua ({}) de al menos {:.2} A, con un cable rojo (+) y uno negro (-). Sirve un módulo de alimentación para protoboard, un cargador USB de 5 V con cables o un portapilas.", x.voltios(), x.id, x.amperios()));
     }
     let mut cuenta: BTreeMap<String, (usize, Vec<String>)> = BTreeMap::new();
     let mut add = |k: String, id: &str| {
@@ -135,6 +135,15 @@ pub fn instrucciones(c: &Circuito, sim: &Sim, tabla: Option<&Tabla>) -> Vec<Paso
                 "resistencia de {} (bandas {})",
                 fmt_ohm(x.ohmios()),
                 bandas(x.ohmios()).join(", ")
+            ),
+            &x.id,
+        );
+    }
+    for (x, _) in de(Tipo::Capacitor) {
+        add(
+            format!(
+                "capacitor de {} (cerámico o electrolítico, 16 V o más)",
+                fmt_faradios(x.microfaradios())
             ),
             &x.id,
         );
@@ -316,6 +325,27 @@ pub fn instrucciones(c: &Circuito, sim: &Sim, tabla: Option<&Tabla>) -> Vec<Paso
             ids: vec![x.id.clone()],
         });
     }
+    for (x, h) in de(Tipo::Capacitor) {
+        pasos.push(Paso {
+            titulo: format!(
+                "Coloca el capacitor {} ({})",
+                x.id,
+                fmt_faradios(x.microfaradios())
+            ),
+            texto: vec![
+                format!(
+                    "Toma el capacitor de {}. Lee su código: en los cerámicos, 104 = 100 nF (0,1 µF) y 474 = 470 nF; en los electrolíticos el valor viene impreso.",
+                    fmt_faradios(x.microfaradios())
+                ),
+                "Si es electrolítico TIENE POLARIDAD: la pata larga o la marca + va al lado positivo; la franja con signos - va al negativo. Al revés puede explotar.".into(),
+                format!("Inserta el terminal positivo (o el primero, si es cerámico) en {}.", donde(h[0])),
+                format!("Inserta el otro terminal en {}.", donde(h[1])),
+                "En corriente continua, una vez cargado el capacitor deja de pasar corriente: úsalo para filtrar la alimentación o para temporizar, no como conductor permanente.".into(),
+                "Antes de tocarlo después de apagar, descárgalo con una resistencia de 1 kΩ entre sus patas.".into(),
+            ],
+            ids: vec![x.id.clone()],
+        });
+    }
     for (x, h) in de(Tipo::Led) {
         pasos.push(Paso {
             titulo: format!("Coloca el LED {} ({})", x.id, crate::draw::nombre_color(&x.color_or("rojo"))),
@@ -413,7 +443,7 @@ pub fn instrucciones(c: &Circuito, sim: &Sim, tabla: Option<&Tabla>) -> Vec<Paso
                 "Mantén la fuente APAGADA o desenchufada mientras la conectas.".into(),
                 format!("Cable ROJO (+) de la fuente en {}.", donde(h[0])),
                 format!("Cable NEGRO (-) de la fuente en {}.", donde(h[1])),
-                "Si usas un módulo de alimentación para protoboard, encájalo en los rieles respetando + y - (y ponlo en 5 V).".into(),
+                format!("Si usas una fuente de laboratorio, ajústala a {:.1} V y limita la corriente a {:.2} A. Si es un módulo fijo de 5 V, no pases de 5 V.", x.voltios(), x.amperios()),
                 "Enciende solo después de revisar que no hay ningún cortocircuito entre + y -.".into(),
             ],
             ids: vec![x.id.clone()],

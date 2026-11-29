@@ -488,16 +488,16 @@ pub fn chip_info(m: &str) -> Option<&'static ChipInfo> {
     CHIPS.iter().find(|c| {
         c.modelo.eq_ignore_ascii_case(&m)
             || match c.modelo {
-                "74HC08" => matches!(m.as_str(), "7408" | "74LS08" | "74HCT08"),
-                "74HC32" => matches!(m.as_str(), "7432" | "74LS32" | "74HCT32"),
-                "74HC86" => matches!(m.as_str(), "7486" | "74LS86" | "74HCT86"),
+                "74HC08" => matches!(m.as_str(), "7408" | "74LS08" | "74HCT08" | "SN74LS08"),
+                "74HC32" => matches!(m.as_str(), "7432" | "74LS32" | "74HCT32" | "SN74LS32"),
+                "74HC86" => matches!(m.as_str(), "7486" | "74LS86" | "74HCT86" | "SN74LS86"),
                 "74HC00" => matches!(m.as_str(), "7400" | "74LS00" | "74HCT00"),
                 "74HC02" => matches!(m.as_str(), "7402" | "74LS02" | "74HCT02"),
-                "74HC04" => matches!(m.as_str(), "7404" | "74LS04" | "74HCT04"),
+                "74HC04" => matches!(m.as_str(), "7404" | "74LS04" | "74HCT04" | "SN74LS04"),
                 "74138" => matches!(m.as_str(), "74HC138" | "74LS138"),
                 "74283" => matches!(m.as_str(), "74HC283" | "74LS283"),
-                "7483" => matches!(m.as_str(), "74HC83" | "74LS83" | "74LS83A"),
-                "7448" => matches!(m.as_str(), "74HC48" | "74LS48"),
+                "7483" => matches!(m.as_str(), "74HC83" | "74LS83" | "74LS83A" | "SN74LS83AN"),
+                "7448" => matches!(m.as_str(), "74HC48" | "74LS48" | "74LS48N" | "SN74LS48N"),
                 "74151" => matches!(m.as_str(), "74HC151" | "74LS151"),
                 "74157" => matches!(m.as_str(), "74HC157" | "74LS157"),
                 "7485" => matches!(m.as_str(), "74HC85" | "74LS85"),
@@ -767,6 +767,8 @@ pub enum Tipo {
     Interruptor,
     #[serde(alias = "pot")]
     Potenciometro,
+    #[serde(alias = "condensador", alias = "cap")]
+    Capacitor,
     #[serde(alias = "boton", alias = "pushbutton")]
     Pulsador,
     #[serde(alias = "wire", alias = "puente", alias = "jumper")]
@@ -791,6 +793,7 @@ impl Tipo {
             Tipo::Chip => "U",
             Tipo::Interruptor => "S",
             Tipo::Potenciometro => "P",
+            Tipo::Capacitor => "C",
             Tipo::Pulsador => "B",
             Tipo::Cable => "W",
             Tipo::Display => "DS",
@@ -805,6 +808,7 @@ impl Tipo {
             Tipo::Chip => "Chip lógico",
             Tipo::Interruptor => "Interruptor",
             Tipo::Potenciometro => "Potenciómetro",
+            Tipo::Capacitor => "Capacitor",
             Tipo::Pulsador => "Pulsador momentáneo",
             Tipo::Cable => "Cable",
             Tipo::Display => "Display de 7 segmentos",
@@ -831,9 +835,12 @@ pub struct Comp {
     pub id: String,
     pub tipo: Tipo,
     pub pines: Vec<String>,
-    /// Ohmios (resistencia) o voltios (fuente).
+    /// Ohmios (resistencia/potenciómetro), voltios (fuente) o microfaradios (capacitor).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub valor: Option<f64>,
+    /// Fuente: corriente máxima que puede entregar, en amperios.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub amperios: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -865,6 +872,7 @@ impl Comp {
             tipo,
             pines: pines.iter().map(|s| s.to_string()).collect(),
             valor: None,
+            amperios: None,
             color: None,
             modelo: None,
             nombre: None,
@@ -904,6 +912,12 @@ impl Comp {
     }
     pub fn voltios(&self) -> f64 {
         self.valor.unwrap_or(5.0)
+    }
+    pub fn amperios(&self) -> f64 {
+        self.amperios.unwrap_or(1.0)
+    }
+    pub fn microfaradios(&self) -> f64 {
+        self.valor.unwrap_or(100.0)
     }
     pub fn color_or(&self, d: &str) -> String {
         self.color
@@ -1101,6 +1115,7 @@ impl Comp {
                 l[i.min(l.len() - 1)].into()
             }
             Tipo::Potenciometro => ["extremo A", "cursor", "extremo B"][i.min(2)].into(),
+            Tipo::Capacitor => format!("terminal {}", i + 1),
             Tipo::Pulsador => format!("contacto {}", i + 1),
             Tipo::Etiqueta => format!("red «{}»", self.red()),
             Tipo::Cable => format!("extremo {}", i + 1),
@@ -1208,6 +1223,15 @@ impl Circuito {
             if c.tipo == Tipo::Fuente && !(0.5..=24.0).contains(&c.voltios()) {
                 errs.push(format!("{}: el voltaje debe estar entre 0,5 y 24 V", c.id));
             }
+            if c.tipo == Tipo::Fuente && !(0.01..=10.0).contains(&c.amperios()) {
+                errs.push(format!(
+                    "{}: el límite de corriente debe estar entre 0,01 y 10 A",
+                    c.id
+                ));
+            }
+            if c.tipo == Tipo::Capacitor && c.microfaradios() <= 0.0 {
+                errs.push(format!("{}: la capacitancia debe ser mayor que 0", c.id));
+            }
             if c.tipo == Tipo::Etiqueta && c.red().is_empty() {
                 errs.push(format!(
                     "{}: la etiqueta necesita un nombre de red (campo \"nombre\").",
@@ -1284,6 +1308,20 @@ pub const WIRE_COLORS: &[&str] = &[
     "rojo", "negro", "azul", "verde", "amarillo", "naranja", "blanco",
 ];
 pub const VOLTS: &[f64] = &[3.3, 4.5, 5.0, 9.0, 12.0];
+/// Capacitancias típicas en microfaradios.
+pub const CAP_VALS: &[f64] = &[0.1, 1.0, 10.0, 100.0, 470.0, 1000.0, 4700.0];
+/// Límites de corriente típicos de una fuente de laboratorio, en amperios.
+pub const AMPS: &[f64] = &[0.1, 0.5, 1.0, 2.0, 3.0];
+
+pub fn fmt_faradios(uf: f64) -> String {
+    if uf >= 1000.0 {
+        format!("{:.0} µF", uf)
+    } else if uf >= 10.0 {
+        format!("{:.0} µF", uf)
+    } else {
+        format!("{uf:.1} µF")
+    }
+}
 
 pub fn fmt_ohm(v: f64) -> String {
     let t = |x: f64| {
@@ -1444,6 +1482,18 @@ pub fn ejemplos() -> Vec<Circuito> {
             v.push(p);
         }
     }
+    v.push(Circuito {
+        nombre: "Capacitor de desacople en la fuente".into(),
+        componentes: vec![
+            k("F1", Fuente, &["t+1", "t-1"]).v(5.0),
+            k("W1", Cable, &["t+5", "a5"]).c("rojo"),
+            k("R1", Resistencia, &["c5", "c9"]).v(330.0),
+            k("D1", Led, &["d9", "d10"]).c("rojo"),
+            k("C1", Capacitor, &["t+20", "t-20"]).v(470.0),
+            k("W2", Cable, &["a10", "t-10"]).c("negro"),
+        ],
+        ..Default::default()
+    });
     v
 }
 
@@ -1479,11 +1529,16 @@ LA PROTOBOARD
 - Las placas NO están unidas por dentro: lleva +5 V y GND de una a otra con cables
   entre sus rieles.
 
-COMPONENTES (campos: id, tipo, pines y, según el tipo, valor / color / modelo / nombre /
-cerrado / carpeta)
-- {{"id":"F1","tipo":"fuente","valor":5,"pines":["t+1","t-1"]}}
-    pines = [+, -]; valor = voltios (5 por defecto).
-- {{"id":"R1","tipo":"resistencia","valor":330,"pines":["c5","c9"]}}   valor = ohmios.
+COMPONENTES (campos: id, tipo, pines y, según el tipo, valor / amperios / color / modelo /
+nombre / cerrado / presionado / posicion / carpeta)
+- {{"id":"F1","tipo":"fuente","valor":5,"amperios":1,"pines":["t+1","t-1"]}}
+    pines = [+, -]; valor = voltios (0,5 a 24; 5 por defecto); amperios = límite de
+    corriente de la fuente (0,01 a 10 A; 1 por defecto). Si la carga pide más, la app avisa.
+- {{"id":"R1","tipo":"resistencia","valor":330,"pines":["c5","c9"]}}   valor = ohmios (1 a 10 M).
+- {{"id":"C1","tipo":"capacitor","valor":100,"pines":["c5","c9"]}}
+    valor = microfaradios. En corriente continua (estado estable) es circuito abierto:
+    la app muestra el voltaje entre sus terminales, no simula la carga transitoria.
+    Respeta la polaridad si es electrolítico.
 - {{"id":"D1","tipo":"led","color":"rojo","pines":["d9","d10"]}}
     pines = [ánodo (+, pata larga), cátodo (-)]. Colores: {leds}.
     Pon siempre una resistencia en serie (220 a 1000 ohmios).
@@ -1527,7 +1582,7 @@ ETIQUETAS (la forma cómoda de conectar chips en varias placas)
 - Para unir la red GND al negativo, pon una etiqueta "GND" en un orificio del riel b-.
 
 REGLAS PARA QUE FUNCIONE
-- Ids únicos: F, R, D, S, W, U, DS, L seguidos de un número.
+- Ids únicos: F, R, C, D, S, W, U, DS, L seguidos de un número.
 - Conecta la fuente a los rieles y lleva + y - con cables a donde haga falta.
 - Una entrada de chip con un interruptor necesita una resistencia de 10000 ohmios
   hacia el - (pull-down) para no quedar "al aire" cuando el interruptor está abierto.

@@ -30,6 +30,22 @@ pub struct ChipState {
     pub outputs: Vec<(u8, bool)>,
 }
 
+#[derive(Clone, Debug)]
+pub struct FuenteState {
+    pub id: String,
+    pub volts: f64,
+    pub amps: f64,
+    pub limite: f64,
+}
+
+#[derive(Clone, Debug)]
+pub struct CapState {
+    pub id: String,
+    pub uf: f64,
+    /// Voltaje entre sus terminales en régimen permanente (DC).
+    pub volts: f64,
+}
+
 #[derive(Default, Clone)]
 pub struct Sim {
     pub net_of_strip: HashMap<Strip, usize>,
@@ -38,6 +54,8 @@ pub struct Sim {
     pub leds: Vec<LedState>,
     pub displays: Vec<DisplayState>,
     pub chips: Vec<ChipState>,
+    pub fuentes: Vec<FuenteState>,
+    pub capacitores: Vec<CapState>,
     pub warnings: Vec<String>,
     pub errors: Vec<String>,
 }
@@ -55,6 +73,12 @@ impl Sim {
     }
     pub fn display(&self, id: &str) -> Option<&DisplayState> {
         self.displays.iter().find(|d| d.id == id)
+    }
+    pub fn fuente(&self, id: &str) -> Option<&FuenteState> {
+        self.fuentes.iter().find(|f| f.id == id)
+    }
+    pub fn capacitor(&self, id: &str) -> Option<&CapState> {
+        self.capacitores.iter().find(|c| c.id == id)
     }
 }
 
@@ -225,9 +249,18 @@ pub fn simulate(c: &Circuito) -> Sim {
     let mut leds: Vec<LedCalc> = Vec::new();
     let mut displays: Vec<DisplayCalc> = Vec::new();
     let mut chips: Vec<ChipSim> = Vec::new();
+    let mut caps: Vec<(String, usize, usize, f64)> = Vec::new();
     for (comp, hs) in &parsed {
         match comp.tipo {
             Tipo::Resistencia => res.push((net(&hs[0]), net(&hs[1]), 1.0 / comp.ohmios())),
+            // Un capacitor cargado ya no deja pasar corriente continua: en régimen
+            // permanente se comporta como un circuito abierto.
+            Tipo::Capacitor => caps.push((
+                comp.id.clone(),
+                net(&hs[0]),
+                net(&hs[1]),
+                comp.microfaradios(),
+            )),
             Tipo::Potenciometro => {
                 let r = comp.ohmios().max(1.0);
                 let p = comp.posicion();
@@ -464,6 +497,58 @@ pub fn simulate(c: &Circuito) -> Sim {
                 "{}: usa el display antiguo de 8 pines; el módulo real de 1.2\" se declara con \"pines\":[\"c20\"]",
                 comp.id
             ));
+        }
+    }
+
+    // Corriente que entrega cada fuente y voltaje almacenado en cada capacitor.
+    for (comp, hs) in &parsed {
+        match comp.tipo {
+            Tipo::Fuente => {
+                let p = net(&hs[0]);
+                let mut amps = 0.0;
+                for (a, b, g) in &res {
+                    if *a == p {
+                        amps += (v[*a] - v[*b]) * g;
+                    }
+                    if *b == p {
+                        amps += (v[*b] - v[*a]) * g;
+                    }
+                }
+                for (i, l) in leds.iter().enumerate() {
+                    if led_on[i] {
+                        let i_led = (v[l.a] - v[l.k] - l.vf) / R_LED;
+                        if l.a == p {
+                            amps += i_led;
+                        }
+                        if l.k == p {
+                            amps -= i_led;
+                        }
+                    }
+                }
+                let limite = comp.amperios();
+                if amps > limite + 1e-9 {
+                    sim.warnings.push(format!(
+                        "{} entrega {:.2} A, más que su límite de {:.2} A. En una fuente real el voltaje caería (modo corriente constante); baja la carga o sube el límite.",
+                        comp.id, amps, limite
+                    ));
+                }
+                sim.fuentes.push(FuenteState {
+                    id: comp.id.clone(),
+                    volts: comp.voltios(),
+                    amps,
+                    limite,
+                });
+            }
+            Tipo::Capacitor => {
+                let a = net(&hs[0]);
+                let b = net(&hs[1]);
+                sim.capacitores.push(CapState {
+                    id: comp.id.clone(),
+                    uf: comp.microfaradios(),
+                    volts: v[a] - v[b],
+                });
+            }
+            _ => {}
         }
     }
 
@@ -888,6 +973,29 @@ mod tests {
     }
 
     #[test]
+    fn capacitor_y_limite_de_fuente() {
+        let c = ejemplos().last().unwrap().clone();
+        assert_eq!(c.nombre, "Capacitor de desacople en la fuente");
+        let s = simulate(&c);
+        let l = s.led("D1").unwrap();
+        let cap = s.capacitor("C1").unwrap();
+        assert!(l.on && cap.uf == 470.0, "{l:?} {cap:?}");
+        // El capacitor no conduce en continua: el LED mantiene su corriente.
+        assert!((l.ma - 9.4).abs() < 0.4, "{l:?}");
+        assert!((cap.volts - 5.0).abs() < 0.3, "{cap:?}");
+
+        let mut c2 = ejemplos()[0].clone();
+        c2.componentes
+            .iter_mut()
+            .find(|x| x.id == "F1")
+            .unwrap()
+            .amperios = Some(0.001);
+        let s2 = simulate(&c2);
+        assert!(s2.fuente("F1").unwrap().amps > 0.005);
+        assert!(s2.warnings.iter().any(|w| w.contains("límite")));
+    }
+
+    #[test]
     fn compuerta_and() {
         let c = ejemplos()[1].clone();
         let s = simulate(&c);
@@ -1140,14 +1248,15 @@ mod tests {
     }
 
     #[test]
-    fn sumadores_74283_y_7483() {
+    fn sumadores_74283_y_7483_y_modelos_comerciales() {
         sumador("74283");
         sumador("7483");
+        sumador("SN74LS83AN");
     }
 
     #[test]
-    fn decodificador_7448() {
-        let info = chip_info("7448").unwrap();
+    fn decodificador_sn74ls48n() {
+        let info = chip_info("SN74LS48N").unwrap();
         let segs = ["a", "b", "c", "d", "e", "f", "g"];
         let patrones = [
             "abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg",
@@ -1167,9 +1276,12 @@ mod tests {
                 .map(|n| n.chars().next().unwrap())
                 .collect();
             if let Some(p) = patrones.get(code) {
-                assert_eq!(s, *p, "7448 con {code}");
+                assert_eq!(s, *p, "SN74LS48N con {code}");
             } else {
-                assert!(!s.is_empty(), "7448 con {code} no debe quedar en blanco");
+                assert!(
+                    !s.is_empty(),
+                    "SN74LS48N con {code} no debe quedar en blanco"
+                );
             }
         }
         let mut v = [false; 17];

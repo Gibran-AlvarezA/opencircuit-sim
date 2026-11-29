@@ -207,11 +207,12 @@ python3 tools/gen_practica7.py
 
 Sumador-restador de números de 4 bits con entradas y salidas BCD, en 3 protoboards de 60 columnas:
 
-- 5 × 74283 (BCD→binario, suma/resta, magnitud y corrección).
-- 3 × 74HC86, 4 × 74HC08, 2 × 74HC32 y 1 × 74HC04.
-- 2 × 7448 con displays de 7 segmentos y LED de signo.
+- 5 × SN74LS83AN (sumadores de 4 bits; pinout distinto del 74283).
+- 3 × SN74LS86, 4 × SN74LS08, 2 × SN74LS32 y 1 × SN74LS04.
+- 2 × SN74LS48N con displays 5161AS de cátodo común y LED de signo.
 - 11 interruptores DIP: 5 por número y 1 para suma/resta.
 - 512 combinaciones válidas verificadas (16 valores × 16 valores × 2 operaciones).
+- El BOM inicial no requiere capacitores; si el protoboard presenta inestabilidad, se recomienda probar con 100 nF cerca de cada CI.
 
 ```bash
 cargo run --release -- --simular "assets/Proyecto Final - Daniel Gibran Alvarez Armienta y Jose Salvador Arreguin Verdugo.json"

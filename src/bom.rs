@@ -24,9 +24,13 @@ pub fn lineas(c: &Circuito) -> Vec<Line> {
             Tipo::Led => ("LEDs", x.color_or("rojo")),
             Tipo::Interruptor => ("Interruptores", "Interruptor".into()),
             Tipo::Potenciometro => ("Potenciómetros", fmt_ohm(x.ohmios())),
+            Tipo::Capacitor => ("Capacitores", fmt_faradios(x.microfaradios())),
             Tipo::Pulsador => ("Pulsadores", "Pulsador momentáneo".into()),
             Tipo::Display => ("Displays", "Display 7 segmentos".into()),
-            Tipo::Fuente => ("Fuentes", format!("Fuente {:.1} V", x.voltios())),
+            Tipo::Fuente => (
+                "Fuentes",
+                format!("Fuente {:.1} V · límite {:.2} A", x.voltios(), x.amperios()),
+            ),
             Tipo::Cable => {
                 let Ok(hs) = x.holes() else { continue };
                 let mm = crate::instr::largo_mm(c, hs[0], hs[1]);

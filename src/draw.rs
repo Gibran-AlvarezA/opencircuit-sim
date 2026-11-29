@@ -816,6 +816,37 @@ pub fn comp(p: &Painter, v: &View, c: &Comp, hs: &[Hole], sim: &Sim, look: Look,
             let n = if n.y > 0.0 { -n } else { n };
             label(p, mid + n * 0.85 * s, &c.id, s);
         }
+        Tipo::Capacitor => {
+            let (a, b) = (v.h(hs[0]), v.h(hs[1]));
+            p.line_segment([a, b], lead);
+            let mid = a + (b - a) * 0.5;
+            let (u, _) = dir(a, b);
+            let n = vec2(-u.y, u.x);
+            let r = 0.52 * s;
+            let body = Color32::from_rgb(62, 82, 128);
+            p.circle_filled(mid, r, body);
+            p.circle_stroke(
+                mid,
+                r,
+                Stroke::new(0.05 * s, Color32::from_rgb(150, 165, 200)),
+            );
+            // Franja del lado negativo (como en un electrolítico).
+            p.line_segment(
+                [
+                    mid + n * r * 0.72 - u * r * 0.35,
+                    mid + n * r * 0.72 + u * r * 0.35,
+                ],
+                Stroke::new(0.12 * s, Color32::from_rgb(225, 225, 235)),
+            );
+            p.text(
+                mid + n * 1.05 * s,
+                Align2::CENTER_CENTER,
+                crate::model::fmt_faradios(c.microfaradios()),
+                FontId::proportional(0.38 * s),
+                Color32::from_rgb(230, 230, 235),
+            );
+            label(p, mid - n * 1.05 * s, &c.id, s);
+        }
         Tipo::Led => {
             let (a, b) = (v.h(hs[0]), v.h(hs[1]));
             let d = led_dome(a, b, s);
@@ -1087,11 +1118,18 @@ pub fn comp(p: &Painter, v: &View, c: &Comp, hs: &[Hole], sim: &Sim, look: Look,
                 Color32::from_rgb(120, 230, 140),
             );
             p.text(
-                v.p(b.left() + 0.4, b.top() + 3.6),
+                v.p(b.left() + 0.4, b.top() + 3.5),
                 Align2::LEFT_CENTER,
                 &c.id,
                 FontId::proportional(0.5 * s),
                 Color32::from_rgb(160, 160, 170),
+            );
+            p.text(
+                v.p(b.left() + 0.4, b.top() + 4.5),
+                Align2::LEFT_CENTER,
+                format!("≤ {:.2} A", c.amperios()),
+                FontId::monospace(0.4 * s),
+                Color32::from_rgb(210, 190, 120),
             );
             p.circle_filled(
                 v.p(b.left() + 0.6, b.bottom() - 0.6),

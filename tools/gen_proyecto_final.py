@@ -12,6 +12,10 @@ import json
 
 OUT = Path(__file__).resolve().parent.parent / "assets"
 NOMBRE = "Proyecto Final - Daniel Gibran Alvarez Armienta y Jose Salvador Arreguin Verdugo"
+LS83_PINS = {
+    5: 10, 3: 8, 14: 3, 12: 1, 6: 11, 2: 7, 15: 4, 11: 16,
+    7: 13, 4: 9, 1: 6, 13: 2, 10: 15, 9: 14, 16: 5, 8: 12,
+}
 
 
 def hole(board, row, col):
@@ -56,6 +60,7 @@ class Circ:
             "nombre": self.nombre,
             "columnas": 60,
             "tableros": 3,
+            "posiciones": [[0, 0], [-64, 20], [-128, 40]],
             "componentes": self.comps,
         }
         (OUT / archivo).write_text(
@@ -123,42 +128,43 @@ def proyecto_final():
     c.label_hole("GND", "t-2")
     c.label_hole("GND", "b-1")
 
-    # Tablero 1: entradas y conversión BCD->binario. Los interruptores van en
-    # columnas libres (1-33) para no compartir columna con los chips (34-57).
-    u1 = c.chip("U1", "74283", 1, 34, 16)
-    u2 = c.chip("U2", "74283", 1, 42, 16)
-    u3 = c.chip("U3", "74283", 1, 50, 16)
-    u6 = c.chip("U6", "7486", 3, 1, 14)
-    u7 = c.chip("U7", "7486", 3, 8, 14)
-    u8 = c.chip("U8", "7486", 3, 15, 14)
-    u9 = c.chip("U9", "7408", 3, 22, 14)
+    # Tablero 1: entradas y los tres sumadores SN74LS83AN.
+    u1 = c.chip("U1", "SN74LS83AN", 1, 34, 16)
+    u2 = c.chip("U2", "SN74LS83AN", 1, 42, 16)
+    u3 = c.chip("U3", "SN74LS83AN", 1, 50, 16)
+    # Tablero 2: suma/resta, signo, XOR de magnitud y parte de la corrección.
+    u6 = c.chip("U6", "SN74LS86", 2, 1, 14)
+    u7 = c.chip("U7", "SN74LS86", 2, 8, 14)
+    u8 = c.chip("U8", "SN74LS86", 2, 15, 14)
+    u9 = c.chip("U9", "SN74LS08", 2, 22, 14)
 
-    # U1: X = AU + 10*AD.  A1..A4 son U0..U3; B2=B4=AD.
+    # LS83A: el pinout cambia respecto al 74283; convertir pin lógico a físico.
+    # U1: X = AU + 10*AD. A1..A4 son U0..U3; B2=B4=AD.
     for pin, net in [(5, "AU0"), (3, "AU1"), (14, "AU2"), (12, "AU3"),
                      (6, "GND"), (2, "AD"), (15, "GND"), (11, "AD"),
                      (7, "GND"), (4, "BX0"), (1, "BX1"), (13, "BX2"),
                      (10, "BX3")]:
-        c.near(u1[pin], net)
-    c.near(u1[16], "5V")
-    c.near(u1[8], "GND")
+        c.near(u1[LS83_PINS[pin]], net)
+    c.near(u1[5], "5V")
+    c.near(u1[12], "GND")
 
     # U2: Y = BU + 10*BD.
     for pin, net in [(5, "BU0"), (3, "BU1"), (14, "BU2"), (12, "BU3"),
                      (6, "GND"), (2, "BD"), (15, "GND"), (11, "BD"),
                      (7, "GND"), (4, "BY0"), (1, "BY1"), (13, "BY2"),
                      (10, "BY3")]:
-        c.near(u2[pin], net)
-    c.near(u2[16], "5V")
-    c.near(u2[8], "GND")
+        c.near(u2[LS83_PINS[pin]], net)
+    c.near(u2[5], "5V")
+    c.near(u2[12], "GND")
 
     # U3: suma/resta de 4 bits. El quinto bit R4 = S xor C4 se arma en U8.
     for pin, net in [(5, "BX0"), (3, "BX1"), (14, "BX2"), (12, "BX3"),
                      (6, "Y0S"), (2, "Y1S"), (15, "Y2S"), (11, "Y3S"),
                      (7, "S"), (4, "R0"), (1, "R1"), (13, "R2"),
                      (10, "R3"), (9, "C4")]:
-        c.near(u3[pin], net)
-    c.near(u3[16], "5V")
-    c.near(u3[8], "GND")
+        c.near(u3[LS83_PINS[pin]], net)
+    c.near(u3[5], "5V")
+    c.near(u3[12], "GND")
 
     # U6: Y' = Y xor S.
     for pin, net in [(1, "BY0"), (2, "S"), (3, "Y0S"),
@@ -196,32 +202,31 @@ def proyecto_final():
     c.near(u9[14], "5V")
     c.near(u9[7], "GND")
 
-    # Tablero 2: magnitud, corrección, compuertas y decodificadores.
-    u4 = c.chip("U4", "74283", 2, 1, 16)
-    u5 = c.chip("U5", "74283", 2, 9, 16)
-    u10 = c.chip("U10", "7408", 2, 33, 14)
-    u11 = c.chip("U11", "7408", 2, 40, 14)
-    u12 = c.chip("U12", "7408", 2, 47, 14)
-    u13 = c.chip("U13", "7432", 2, 54, 14)
-    u14 = c.chip("U14", "7432", 3, 29, 14)
+    u4 = c.chip("U4", "SN74LS83AN", 2, 29, 16)
+    u5 = c.chip("U5", "SN74LS83AN", 3, 22, 16)
+    u10 = c.chip("U10", "SN74LS08", 2, 37, 14)
+    u11 = c.chip("U11", "SN74LS08", 2, 44, 14)
+    u12 = c.chip("U12", "SN74LS08", 3, 1, 14)
+    u13 = c.chip("U13", "SN74LS32", 2, 51, 14)
+    u14 = c.chip("U14", "SN74LS32", 3, 8, 14)
 
     # U4: magnitud, suma de XR + signo.
     for pin, net in [(5, "XR0"), (3, "XR1"), (14, "XR2"), (12, "XR3"),
                      (6, "GND"), (2, "GND"), (15, "GND"), (11, "GND"),
                      (7, "SIG"), (4, "M0"), (1, "M1"), (13, "M2"),
                      (10, "M3"), (9, "MC4")]:
-        c.near(u4[pin], net)
-    c.near(u4[16], "5V")
-    c.near(u4[8], "GND")
+        c.near(u4[LS83_PINS[pin]], net)
+    c.near(u4[5], "5V")
+    c.near(u4[12], "GND")
 
     # U5: corrección R + c. c = N3 N2 N1 N0.
     for pin, net in [(5, "M1"), (3, "M2"), (14, "M3"), (12, "M4"),
                      (6, "N0"), (2, "N1"), (15, "N2"), (11, "N3"),
                      (7, "GND"), (4, "T0"), (1, "T1"), (13, "T2"),
                      (10, "T3"), (9, "T4")]:
-        c.near(u5[pin], net)
-    c.near(u5[16], "5V")
-    c.near(u5[8], "GND")
+        c.near(u5[LS83_PINS[pin]], net)
+    c.near(u5[5], "5V")
+    c.near(u5[12], "GND")
 
     # U10: G10 = M4*(M3+M2); N2 = G10*~N3; P2 = M3*(M1+M2); N1 = G5*~N3.
     for pin, net in [(1, "M4"), (2, "O21"), (3, "G10"),
@@ -268,9 +273,9 @@ def proyecto_final():
     c.near(u14[14], "5V")
     c.near(u14[7], "GND")
 
-    # LED de signo: 5 V -> 330 ohm -> LED -> salida del inversor (sinking).
+    # LED de signo: 5 V -> 470 ohm -> LED -> salida del inversor (sinking).
     # Va en las columnas libres 57-60 del tablero 3.
-    c.add("R12", "resistencia", [hole(3, 9, 57), hole(3, 9, 58)], valor=330.0)
+    c.add("R12", "resistencia", [hole(3, 9, 57), hole(3, 9, 58)], valor=470.0)
     c.label("5V", 3, 8, 57)
     c.label("LED_A", 3, 8, 58)
     c.add("D1", "led", [hole(3, 9, 59), hole(3, 9, 60)], color="rojo")
@@ -279,10 +284,10 @@ def proyecto_final():
     c.label_hole("5V", "t+1@2")
     c.label_hole("GND", "b-1@2")
 
-    # Tablero 3: inversores, decodificadores y displays.
-    u15 = c.chip("U15", "7404", 3, 36, 14)
-    u16 = c.chip("U16", "7448", 2, 17, 16)
-    u17 = c.chip("U17", "7448", 2, 25, 16)
+    # Tablero 3: corrección final, decodificadores y displays juntos.
+    u15 = c.chip("U15", "SN74LS04", 3, 15, 14)
+    u16 = c.chip("U16", "SN74LS48N", 3, 30, 16)
+    u17 = c.chip("U17", "SN74LS48N", 3, 38, 16)
 
     for pin, net in [(1, "N3"), (2, "NOTN3"),
                      (3, "M4"), (4, "NOTM4"),
@@ -314,11 +319,11 @@ def proyecto_final():
     c.near(u17[16], "5V")
     c.near(u17[8], "GND")
 
-    c.add("DS1", "display", ["c45@3"])
-    for net, row, col in [("TENS_A", 3, 48), ("TENS_B", 3, 49),
-                          ("TENS_C", 7, 48), ("TENS_D", 7, 46),
-                          ("TENS_E", 7, 45), ("TENS_F", 3, 46),
-                          ("TENS_G", 3, 45), ("GND", 3, 47), ("GND", 7, 47)]:
+    c.add("DS1", "display", ["c46@3"])
+    for net, row, col in [("TENS_A", 3, 49), ("TENS_B", 3, 50),
+                          ("TENS_C", 7, 49), ("TENS_D", 7, 47),
+                          ("TENS_E", 7, 46), ("TENS_F", 3, 47),
+                          ("TENS_G", 3, 46), ("GND", 3, 48), ("GND", 7, 48)]:
         c.label(net, 3, row, col)
 
     c.add("DS2", "display", ["c52@3"])
