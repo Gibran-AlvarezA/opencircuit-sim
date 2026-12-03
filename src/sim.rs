@@ -175,6 +175,13 @@ pub fn simulate(c: &Circuito) -> Sim {
             let b = find(&mut uf, strip_ix[&hs[1].strip()]);
             uf[a] = b;
         }
+        if comp.tipo == Tipo::Dip && hs.len() == 8 {
+            for k in comp.dip_cerradas() {
+                let a = find(&mut uf, strip_ix[&hs[k].strip()]);
+                let b = find(&mut uf, strip_ix[&hs[4 + k].strip()]);
+                uf[a] = b;
+            }
+        }
     }
     // Las etiquetas con el mismo nombre son la misma red, aunque estén en placas distintas.
     let mut labels: HashMap<String, Vec<usize>> = HashMap::new();
@@ -711,9 +718,20 @@ pub struct Tabla {
 
 /// Tabla de verdad probando todas las posiciones de los interruptores (hasta 5).
 pub fn tabla(c: &Circuito) -> Option<Tabla> {
-    let sw: Vec<usize> = (0..c.componentes.len())
-        .filter(|&i| c.componentes[i].tipo == Tipo::Interruptor)
-        .collect();
+    // Cada entrada es (pieza, posición del bloque DIP); None = interruptor suelto.
+    let mut ent: Vec<(usize, Option<usize>)> = Vec::new();
+    for (i, x) in c.componentes.iter().enumerate() {
+        if x.tipo == Tipo::Interruptor {
+            ent.push((i, None));
+        }
+    }
+    for (i, x) in c.componentes.iter().enumerate() {
+        if x.tipo == Tipo::Dip {
+            for k in 0..4 {
+                ent.push((i, Some(k)));
+            }
+        }
+    }
     let leds: Vec<String> = c
         .componentes
         .iter()
@@ -726,18 +744,21 @@ pub fn tabla(c: &Circuito) -> Option<Tabla> {
         .filter(|x| x.tipo == Tipo::Display)
         .map(|x| x.id.clone())
         .collect();
-    if sw.is_empty() || sw.len() > 5 || (leds.is_empty() && displays.is_empty()) {
+    if ent.is_empty() || ent.len() > 5 || (leds.is_empty() && displays.is_empty()) {
         return None;
     }
     let mut filas = Vec::new();
     let mut disp_filas = Vec::new();
-    for mask in 0..(1u32 << sw.len()) {
+    for mask in 0..(1u32 << ent.len()) {
         let mut cc = c.clone();
-        let st: Vec<bool> = (0..sw.len())
-            .map(|k| mask & (1 << (sw.len() - 1 - k)) != 0)
+        let st: Vec<bool> = (0..ent.len())
+            .map(|k| mask & (1 << (ent.len() - 1 - k)) != 0)
             .collect();
-        for (k, &i) in sw.iter().enumerate() {
-            cc.componentes[i].cerrado = st[k];
+        for (k, &(i, pos)) in ent.iter().enumerate() {
+            match pos {
+                Some(p) => cc.componentes[i].posiciones[p] = st[k],
+                None => cc.componentes[i].cerrado = st[k],
+            }
         }
         let s = simulate(&cc);
         filas.push((
@@ -754,7 +775,13 @@ pub fn tabla(c: &Circuito) -> Option<Tabla> {
         );
     }
     Some(Tabla {
-        sw: sw.iter().map(|&i| c.componentes[i].id.clone()).collect(),
+        sw: ent
+            .iter()
+            .map(|&(i, pos)| match pos {
+                Some(p) => format!("{}.{}", c.componentes[i].id, p + 1),
+                None => c.componentes[i].id.clone(),
+            })
+            .collect(),
         leds,
         displays,
         filas,
@@ -840,6 +867,12 @@ pub fn resumen(c: &Circuito) -> String {
             if x.cerrado { "cerrado" } else { "abierto" }
         );
     }
+    for x in c.componentes.iter().filter(|x| x.tipo == Tipo::Dip) {
+        let est: Vec<&str> = (0..4)
+            .map(|k| if x.posiciones[k] { "ON" } else { "OFF" })
+            .collect();
+        let _ = writeln!(o, "- {} (bloque DIP): {}", x.id, est.join(" "));
+    }
     if !s.warnings.is_empty() {
         let _ = writeln!(o, "\nADVERTENCIAS:");
         for w in &s.warnings {
@@ -887,6 +920,25 @@ mod tests {
                 .find(|x| x.id == format!("S{}", i + 1))
             {
                 x.cerrado = *b;
+            }
+        }
+        c
+    }
+
+    /// Los 11 bits de entrada del proyecto final, repartidos en los 3 DIP.
+    fn con_dip(mut c: Circuito, bits: &[bool]) -> Circuito {
+        let mapa = [
+            ("SW1", [0, 1, 2, 3]),
+            ("SW2", [4, 5, 6, 7]),
+            ("SW3", [8, 9, 10, 11]),
+        ];
+        for (id, idx) in mapa {
+            let mut pos = [false; 4];
+            for (k, i) in idx.iter().enumerate() {
+                pos[k] = bits.get(*i).copied().unwrap_or(false);
+            }
+            if let Some(x) = c.componentes.iter_mut().find(|x| x.id == id) {
+                x.posiciones = pos;
             }
         }
         c
@@ -1450,7 +1502,7 @@ mod tests {
             let f: Vec<&str> = line.split(',').collect();
             assert_eq!(f.len(), 17, "fila incompleta: {line}");
             let bits: Vec<bool> = f[3..14].iter().map(|x| *x == "1").collect();
-            let s = simulate(&con_switches(c.clone(), &bits));
+            let s = simulate(&con_dip(c.clone(), &bits));
             assert!(s.errors.is_empty(), "{:?}", s.errors);
             let dec = f[14].parse::<u32>().unwrap();
             let uni = f[15].parse::<u32>().unwrap();
@@ -1517,5 +1569,43 @@ mod tests {
         assert!(simulate(&p).volt_at(h(0, 5)).unwrap().0 < 0.01);
         p.componentes[2].presionado = true;
         assert!(simulate(&p).volt_at(h(0, 5)).unwrap().0 > 4.99);
+    }
+
+    #[test]
+    fn bloque_dip_une_e_con_f_solo_en_on() {
+        use Tipo::*;
+        let k = Comp::nuevo;
+        let mut sw = Comp::nuevo("SW1", Dip, &[]);
+        sw.pines = dip_holes(1, 5).iter().map(|h| h.name()).collect();
+        assert_eq!(sw.pines, ["e5", "e6", "e7", "e8", "f5", "f6", "f7", "f8"]);
+        let mut c = Circuito {
+            componentes: vec![
+                k("F1", Fuente, &["t+1", "t-1"]).v(5.0),
+                k("R1", Resistencia, &["t+2", "d5"]).v(330.0),
+                k("D1", Led, &["g5", "t-2"]),
+                sw,
+            ],
+            ..Default::default()
+        };
+        assert!(c.validate().is_empty(), "{:?}", c.validate());
+        let s = simulate(&c);
+        assert!(!s.led("D1").unwrap().on, "abierto no debe conducir");
+        let sw = c.componentes.iter_mut().find(|x| x.id == "SW1").unwrap();
+        sw.posiciones = [true, false, false, false];
+        let s = simulate(&c);
+        assert!(s.led("D1").unwrap().on, "posición 1 en ON debe conducir");
+        // La tabla de verdad trata cada posición como una entrada.
+        let t = tabla(&c).expect("tabla con un DIP");
+        assert_eq!(t.sw, ["SW1.1", "SW1.2", "SW1.3", "SW1.4"]);
+        assert_eq!(t.filas.len(), 16);
+        // Un DIP con dos patas no es válido.
+        let malo = Comp::nuevo("SW2", Dip, &["e1", "f1"]);
+        assert!(Circuito {
+            componentes: vec![malo],
+            ..Default::default()
+        }
+        .validate()
+        .iter()
+        .any(|e| e.contains("SW2")));
     }
 }

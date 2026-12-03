@@ -18,6 +18,33 @@ LS83_PINS = {
 }
 
 
+ANCHOS = {16: 8, 14: 7}
+
+# Orden de los CI en cada tablero: el que midió menos cable con tools/medir_cable.py.
+ORDEN = {
+    1: ["U1", "U2", "U6", "U3", "U7"],
+    2: ["U11", "U8", "U9", "U15", "U4", "U10", "U13"],
+    3: ["U14", "U12", "U5", "U17", "U16"],
+}
+PINES_CI = {
+    "U1": 16, "U2": 16, "U3": 16, "U4": 16, "U5": 16,
+    "U6": 14, "U7": 14, "U8": 14, "U9": 14,
+    "U10": 14, "U11": 14, "U12": 14, "U13": 14, "U14": 14, "U15": 14,
+    "U16": 16, "U17": 16,
+}
+INICIO = {1: 16, 2: 1, 3: 1}
+HUECO = 1  # deja una columna libre entre CI, como el cuerpo real del DIP
+
+
+def columnas(board, orden):
+    col = INICIO[board]
+    out = {}
+    for cid in orden:
+        out[cid] = col
+        col += ANCHOS[PINES_CI[cid]] + HUECO
+    return out
+
+
 def hole(board, row, col):
     s = f"{chr(ord('a') + row)}{col}"
     return s if board == 1 else f"{s}@{board}"
@@ -121,22 +148,36 @@ def evaluar(a, b, s):
     return dec, uni, signo
 
 
-def proyecto_final():
+MODELO = {
+    "U1": "SN74LS83AN", "U2": "SN74LS83AN", "U3": "SN74LS83AN",
+    "U4": "SN74LS83AN", "U5": "SN74LS83AN",
+    "U6": "SN74LS86", "U7": "SN74LS86", "U8": "SN74LS86",
+    "U9": "SN74LS08", "U10": "SN74LS08", "U11": "SN74LS08", "U12": "SN74LS08",
+    "U13": "SN74LS32", "U14": "SN74LS32",
+    "U15": "SN74LS04", "U16": "SN74LS48N", "U17": "SN74LS48N",
+}
+
+
+def construir(orden=None):
+    orden = orden or ORDEN
     c = Circ(NOMBRE)
     c.add("F1", "fuente", ["t+1", "t-1"], valor=5.0)
     c.label_hole("5V", "t+2")
     c.label_hole("GND", "t-2")
-    c.label_hole("GND", "b-1")
+    c.label_hole("GND", "b-15")
 
-    # Tablero 1: entradas y los tres sumadores SN74LS83AN.
-    u1 = c.chip("U1", "SN74LS83AN", 1, 34, 16)
-    u2 = c.chip("U2", "SN74LS83AN", 1, 42, 16)
-    u3 = c.chip("U3", "SN74LS83AN", 1, 50, 16)
-    # Tablero 2: suma/resta, signo, XOR de magnitud y parte de la corrección.
-    u6 = c.chip("U6", "SN74LS86", 2, 1, 14)
-    u7 = c.chip("U7", "SN74LS86", 2, 8, 14)
-    u8 = c.chip("U8", "SN74LS86", 2, 15, 14)
-    u9 = c.chip("U9", "SN74LS08", 2, 22, 14)
+    # Los 17 CI, en el orden y tablero que pida `orden`.
+    col = {b: columnas(b, orden[b]) for b in orden}
+    p = {}
+    for b, ids in orden.items():
+        for cid in ids:
+            p[cid] = c.chip(cid, MODELO[cid], b, col[b][cid], PINES_CI[cid])
+
+    u1, u2, u3 = p["U1"], p["U2"], p["U3"]
+    u4, u5 = p["U4"], p["U5"]
+    u6, u7, u8, u9 = p["U6"], p["U7"], p["U8"], p["U9"]
+    u10, u11, u12, u13 = p["U10"], p["U11"], p["U12"], p["U13"]
+    u14, u15, u16, u17 = p["U14"], p["U15"], p["U16"], p["U17"]
 
     # LS83A: el pinout cambia respecto al 74283; convertir pin lógico a físico.
     # U1: X = AU + 10*AD. A1..A4 son U0..U3; B2=B4=AD.
@@ -202,13 +243,6 @@ def proyecto_final():
     c.near(u9[14], "5V")
     c.near(u9[7], "GND")
 
-    u4 = c.chip("U4", "SN74LS83AN", 2, 29, 16)
-    u5 = c.chip("U5", "SN74LS83AN", 3, 22, 16)
-    u10 = c.chip("U10", "SN74LS08", 2, 37, 14)
-    u11 = c.chip("U11", "SN74LS08", 2, 44, 14)
-    u12 = c.chip("U12", "SN74LS08", 3, 1, 14)
-    u13 = c.chip("U13", "SN74LS32", 2, 51, 14)
-    u14 = c.chip("U14", "SN74LS32", 3, 8, 14)
 
     # U4: magnitud, suma de XR + signo.
     for pin, net in [(5, "XR0"), (3, "XR1"), (14, "XR2"), (12, "XR3"),
@@ -285,10 +319,6 @@ def proyecto_final():
     c.label_hole("GND", "b-1@2")
 
     # Tablero 3: corrección final, decodificadores y displays juntos.
-    u15 = c.chip("U15", "SN74LS04", 3, 15, 14)
-    u16 = c.chip("U16", "SN74LS48N", 3, 30, 16)
-    u17 = c.chip("U17", "SN74LS48N", 3, 38, 16)
-
     for pin, net in [(1, "N3"), (2, "NOTN3"),
                      (3, "M4"), (4, "NOTM4"),
                      (5, "M2"), (6, "NOTM2"),
@@ -319,35 +349,48 @@ def proyecto_final():
     c.near(u17[16], "5V")
     c.near(u17[8], "GND")
 
-    c.add("DS1", "display", ["c46@3"])
-    for net, row, col in [("TENS_A", 3, 49), ("TENS_B", 3, 50),
-                          ("TENS_C", 7, 49), ("TENS_D", 7, 47),
-                          ("TENS_E", 7, 46), ("TENS_F", 3, 47),
-                          ("TENS_G", 3, 46), ("GND", 3, 48), ("GND", 7, 48)]:
+    c.add("DS1", "display", ["c44@3"])
+    for net, row, col in [("TENS_A", 3, 47), ("TENS_B", 3, 48),
+                          ("TENS_C", 7, 47), ("TENS_D", 7, 45),
+                          ("TENS_E", 7, 44), ("TENS_F", 3, 45),
+                          ("TENS_G", 3, 44), ("GND", 3, 46), ("GND", 7, 46)]:
         c.label(net, 3, row, col)
 
-    c.add("DS2", "display", ["c52@3"])
-    for net, row, col in [("UNI_A", 3, 55), ("UNI_B", 3, 56),
-                          ("UNI_C", 7, 55), ("UNI_D", 7, 53),
-                          ("UNI_E", 7, 52), ("UNI_F", 3, 53),
-                          ("UNI_G", 3, 52), ("GND", 3, 54), ("GND", 7, 54)]:
+    c.add("DS2", "display", ["c50@3"])
+    for net, row, col in [("UNI_A", 3, 53), ("UNI_B", 3, 54),
+                          ("UNI_C", 7, 53), ("UNI_D", 7, 51),
+                          ("UNI_E", 7, 50), ("UNI_F", 3, 51),
+                          ("UNI_G", 3, 50), ("GND", 3, 52), ("GND", 7, 52)]:
         c.label(net, 3, row, col)
 
     c.label_hole("5V", "t+1@3")
     c.label_hole("GND", "b-1@3")
 
-    # Los 11 interruptores: A (5), B (5) y S (1).
-    entradas = ["AD", "AU3", "AU2", "AU1", "AU0",
-                "BD", "BU3", "BU2", "BU1", "BU0", "S"]
-    for i, net in enumerate(entradas):
-        col = 1 + 3 * i
-        c.add(f"S{i+1}", "interruptor", [hole(1, 9, col), hole(1, 9, col + 2)],
-              cerrado=False)
-        c.label("5V", 1, 8, col)
-        c.label(net, 1, 8, col + 2)
-        c.add(f"R{i+1}", "resistencia", [hole(1, 7, col + 2), f"b-{col+2}@1"],
-              valor=10_000.0)
+    # Tres bloques DIP de 4 posiciones: las filas e y f del bloque son las dos
+    # patas de cada posición. La de arriba va a 5 V; la de abajo, a la red y a
+    # su pull-down (la fila f ya está unida con la h de la misma columna).
+    bloques = [("SW1", 1, ["AD", "AU3", "AU2", "AU1"]),
+               ("SW2", 6, ["AU0", "BD", "BU3", "BU2"]),
+               ("SW3", 11, ["BU1", "BU0", "S", None])]
+    r = 0
+    for cid, col0, nets in bloques:
+        patas = [hole(1, 4, col0 + k) for k in range(4)] + \
+                [hole(1, 5, col0 + k) for k in range(4)]
+        c.add(cid, "dip", patas, posiciones=[False] * 4)
+        for k, net in enumerate(nets):
+            c.label("5V", 1, 3, col0 + k)
+            if net is None:
+                continue
+            c.label(net, 1, 6, col0 + k)
+            r += 1
+            c.add(f"R{r}", "resistencia", [hole(1, 7, col0 + k), f"b-{col0 + k}@1"],
+                  valor=10_000.0)
 
+    return c
+
+
+def proyecto_final():
+    c = construir()
     c.save(NOMBRE + ".json")
 
     filas = []
@@ -371,7 +414,7 @@ def proyecto_final():
                 assert evaluar(a, b, s) == (
                     abs(esperado) // 10, abs(esperado) % 10, int(esperado < 0)
                 ), (a, b, s, evaluar(a, b, s), esperado)
-    print(f"{NOMBRE}.json: 512/512 casos válidos, 17 CI, 11 interruptores, "
+    print(f"{NOMBRE}.json: 512/512 casos válidos, 17 CI, 3 bloques DIP, "
           "2 displays y LED de signo")
 
 

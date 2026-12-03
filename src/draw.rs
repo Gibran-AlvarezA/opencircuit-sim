@@ -295,6 +295,8 @@ pub struct Look {
     pub selected: bool,
     pub current: bool,
     pub focus: bool,
+    /// Modo armado: el circuito está incompleto, así que no se avisa «sin energía».
+    pub assembly: bool,
     pub t: f64,
 }
 
@@ -720,6 +722,102 @@ fn draw_display(p: &Painter, v: &View, c: &Comp, hs: &[Hole], sim: &Sim, s: f32)
     }
 }
 
+fn dip_body(v: &View, hs: &[Hole], s: f32) -> Rect {
+    let x0 = v.h(hs[0]).x;
+    let x3 = v.h(hs[3]).x;
+    Rect::from_min_max(
+        pos2(x0 - 0.48 * s, v.h(hs[0]).y + 0.5 * s),
+        pos2(x3 + 0.48 * s, v.h(hs[4]).y - 0.5 * s),
+    )
+}
+
+/// Bloque DIP rojo de 4 interruptores, visto desde arriba: cruza el canal central
+/// y cada palanca blanca une (ON) o separa (OFF) la fila e de la fila f.
+fn draw_dip(p: &Painter, v: &View, c: &Comp, hs: &[Hole], s: f32) {
+    let body = dip_body(v, hs, s);
+    let gold = Color32::from_rgb(206, 168, 62);
+    for (k, &h) in hs.iter().enumerate().take(8) {
+        let hp = v.h(h);
+        let y = if k < 4 { body.top() } else { body.bottom() };
+        p.line_segment([hp, pos2(hp.x, y)], Stroke::new(0.12 * s, gold));
+        p.circle_filled(hp, 0.13 * s, shade(gold, 0.75));
+    }
+    p.rect_filled(
+        body.translate(vec2(0.1 * s, 0.14 * s)),
+        0.1 * s,
+        Color32::from_black_alpha(90),
+    );
+    p.rect_filled(body, 0.1 * s, Color32::from_rgb(198, 32, 40));
+    p.rect_stroke(
+        body,
+        0.1 * s,
+        Stroke::new(0.05 * s, Color32::from_rgb(126, 16, 22)),
+        egui::StrokeKind::Inside,
+    );
+    p.rect_filled(
+        Rect::from_min_max(
+            body.left_top() + vec2(0.08 * s, 0.05 * s),
+            pos2(body.right() - 0.08 * s, body.top() + 0.26 * s),
+        ),
+        0.07 * s,
+        Color32::from_rgba_unmultiplied(255, 255, 255, 30),
+    );
+    let wt = Color32::from_rgb(252, 248, 244);
+    p.text(
+        body.left_top() + vec2(0.32 * s, 0.14 * s),
+        Align2::LEFT_TOP,
+        "ON",
+        FontId::proportional(0.36 * s),
+        wt,
+    );
+    p.text(
+        body.right_top() + vec2(-0.32 * s, 0.12 * s),
+        Align2::RIGHT_TOP,
+        "DIP",
+        FontId::proportional(0.4 * s),
+        wt,
+    );
+    let cy = body.center().y + 0.05 * s;
+    for (k, &h) in hs.iter().enumerate().take(4) {
+        let x = v.h(h).x;
+        p.rect_filled(
+            Rect::from_center_size(pos2(x, cy), vec2(0.32 * s, 1.0 * s)),
+            0.11 * s,
+            Color32::from_rgb(118, 15, 21),
+        );
+        let sy = cy + if c.posiciones[k] { -0.21 } else { 0.21 } * s;
+        let sl = Rect::from_center_size(pos2(x, sy), vec2(0.5 * s, 0.56 * s));
+        p.rect_filled(
+            sl.translate(vec2(0.0, 0.05 * s)),
+            0.09 * s,
+            Color32::from_black_alpha(80),
+        );
+        p.rect_filled(sl, 0.09 * s, Color32::from_rgb(242, 238, 228));
+        p.rect_stroke(
+            sl,
+            0.09 * s,
+            Stroke::new(0.03 * s, Color32::from_rgb(176, 170, 160)),
+            egui::StrokeKind::Inside,
+        );
+        p.rect_filled(
+            Rect::from_min_max(
+                sl.left_top() + vec2(0.07 * s, 0.05 * s),
+                pos2(sl.right() - 0.07 * s, sl.top() + 0.18 * s),
+            ),
+            0.04 * s,
+            Color32::WHITE,
+        );
+        p.text(
+            pos2(x, body.bottom() - 0.04 * s),
+            Align2::CENTER_BOTTOM,
+            (k + 1).to_string(),
+            FontId::proportional(0.32 * s),
+            wt,
+        );
+    }
+    label(p, pos2(body.center().x, body.top() - 0.4 * s), &c.id, s);
+}
+
 pub fn comp(p: &Painter, v: &View, c: &Comp, hs: &[Hole], sim: &Sim, look: Look, fidx: usize) {
     let vb;
     let v = if matches!(c.tipo, Tipo::Chip | Tipo::Display) {
@@ -771,6 +869,9 @@ pub fn comp(p: &Painter, v: &View, c: &Comp, hs: &[Hole], sim: &Sim, look: Look,
             p.add(Shape::line(cable_pts(v, c, hs), Stroke::new(0.8 * s, yel)));
         } else if c.tipo == Tipo::Etiqueta {
             p.circle_filled(v.h(hs[0]), 0.55 * s, yel);
+        } else if c.tipo == Tipo::Dip {
+            let b = dip_body(v, hs, s);
+            p.rect_filled(b.expand(0.3 * s), 0.4 * s, yel);
         } else if hs.len() >= 2 {
             p.line_segment([v.h(hs[0]), v.h(hs[1])], Stroke::new(1.3 * s, yel));
         }
@@ -913,35 +1014,37 @@ pub fn comp(p: &Painter, v: &View, c: &Comp, hs: &[Hole], sim: &Sim, look: Look,
         Tipo::Interruptor => {
             let (a, b) = (v.h(hs[0]), v.h(hs[1]));
             p.line_segment([a, b], lead);
-            let (u, _) = dir(a, b);
+            let (u, len) = dir(a, b);
             let mid = a + (b - a) * 0.5;
+            let hl = (len * 0.3).clamp(0.5 * s, 0.85 * s);
+            let red = Color32::from_rgb(198, 32, 40);
             quad(
                 p,
                 mid,
                 u,
-                0.95 * s,
+                hl,
                 0.5 * s,
-                Color32::from_rgb(35, 80, 170),
-                Stroke::new(0.05 * s, Color32::from_rgb(20, 40, 90)),
+                red,
+                Stroke::new(0.05 * s, Color32::from_rgb(126, 16, 22)),
             );
             quad(
                 p,
                 mid,
                 u,
-                0.6 * s,
+                0.3 * s,
                 0.17 * s,
-                Color32::from_rgb(15, 25, 50),
+                Color32::from_rgb(118, 15, 21),
                 Stroke::NONE,
             );
-            let k = if c.cerrado { 0.3 } else { -0.3 };
+            let k = if c.cerrado { 0.26 } else { -0.26 };
             quad(
                 p,
                 mid + u * k * s,
                 u,
-                0.26 * s,
+                0.24 * s,
                 0.32 * s,
-                Color32::from_rgb(230, 230, 230),
-                Stroke::new(0.04 * s, Color32::GRAY),
+                Color32::from_rgb(242, 238, 228),
+                Stroke::new(0.03 * s, Color32::from_rgb(176, 170, 160)),
             );
             let (txt, tc) = if c.cerrado {
                 ("ON", Color32::from_rgb(30, 160, 60))
@@ -957,6 +1060,7 @@ pub fn comp(p: &Painter, v: &View, c: &Comp, hs: &[Hole], sim: &Sim, look: Look,
             );
             label(p, mid + vec2(0.0, -0.95 * s), &c.id, s);
         }
+        Tipo::Dip => draw_dip(p, v, c, hs, s),
         Tipo::Potenciometro => {
             let (a, w, b) = (v.h(hs[0]), v.h(hs[1]), v.h(hs[2]));
             let mid = a + (b - a) * 0.5;
@@ -1076,7 +1180,7 @@ pub fn comp(p: &Painter, v: &View, c: &Comp, hs: &[Hole], sim: &Sim, look: Look,
                 }
             }
             let powered = sim.chips.iter().any(|x| x.id == c.id && x.powered);
-            if !powered {
+            if !powered && !look.assembly {
                 p.text(
                     pos2(x1 - 0.25 * s, yb - 0.4 * s),
                     Align2::RIGHT_CENTER,
@@ -1236,6 +1340,17 @@ pub fn hit(v: &View, c: &Comp, hs: &[Hole], m: Pos2, fidx: usize) -> Option<f32>
             }
         }
         Tipo::Etiqueta => m.distance(v.h(hs[0])) - 0.4 * s,
+        Tipo::Dip => {
+            let r = dip_body(v, hs, s);
+            if r.contains(m) {
+                0.0
+            } else {
+                hs.iter()
+                    .map(|h| m.distance(v.h(*h)))
+                    .fold(f32::MAX, f32::min)
+                    - 0.3 * s
+            }
+        }
         Tipo::Fuente => {
             let b = fuente_box(c, fidx);
             if Rect::from_min_max(v.p(b.left(), b.top()), v.p(b.right(), b.bottom())).contains(m) {

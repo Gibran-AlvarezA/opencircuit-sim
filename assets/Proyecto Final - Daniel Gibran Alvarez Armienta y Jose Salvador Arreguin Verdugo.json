@@ -46,7 +46,7 @@
       "id": "L3",
       "tipo": "etiqueta",
       "pines": [
-        "b-1"
+        "b-15"
       ],
       "nombre": "GND"
     },
@@ -54,7 +54,7 @@
       "id": "U1",
       "tipo": "chip",
       "pines": [
-        "f34"
+        "f16"
       ],
       "modelo": "SN74LS83AN"
     },
@@ -62,15 +62,7 @@
       "id": "U2",
       "tipo": "chip",
       "pines": [
-        "f42"
-      ],
-      "modelo": "SN74LS83AN"
-    },
-    {
-      "id": "U3",
-      "tipo": "chip",
-      "pines": [
-        "f50"
+        "f25"
       ],
       "modelo": "SN74LS83AN"
     },
@@ -78,23 +70,39 @@
       "id": "U6",
       "tipo": "chip",
       "pines": [
-        "f1@2"
+        "f34"
       ],
       "modelo": "SN74LS86"
+    },
+    {
+      "id": "U3",
+      "tipo": "chip",
+      "pines": [
+        "f42"
+      ],
+      "modelo": "SN74LS83AN"
     },
     {
       "id": "U7",
       "tipo": "chip",
       "pines": [
-        "f8@2"
+        "f51"
       ],
       "modelo": "SN74LS86"
+    },
+    {
+      "id": "U11",
+      "tipo": "chip",
+      "pines": [
+        "f1@2"
+      ],
+      "modelo": "SN74LS08"
     },
     {
       "id": "U8",
       "tipo": "chip",
       "pines": [
-        "f15@2"
+        "f9@2"
       ],
       "modelo": "SN74LS86"
     },
@@ -102,831 +110,23 @@
       "id": "U9",
       "tipo": "chip",
       "pines": [
-        "f22@2"
+        "f17@2"
       ],
       "modelo": "SN74LS08"
     },
     {
-      "id": "L4",
-      "tipo": "etiqueta",
+      "id": "U15",
+      "tipo": "chip",
       "pines": [
-        "d40"
+        "f25@2"
       ],
-      "nombre": "AU0"
-    },
-    {
-      "id": "L5",
-      "tipo": "etiqueta",
-      "pines": [
-        "g41"
-      ],
-      "nombre": "AU1"
-    },
-    {
-      "id": "L6",
-      "tipo": "etiqueta",
-      "pines": [
-        "g36"
-      ],
-      "nombre": "AU2"
-    },
-    {
-      "id": "L7",
-      "tipo": "etiqueta",
-      "pines": [
-        "g34"
-      ],
-      "nombre": "AU3"
-    },
-    {
-      "id": "L8",
-      "tipo": "etiqueta",
-      "pines": [
-        "d39"
-      ],
-      "nombre": "GND"
-    },
-    {
-      "id": "L9",
-      "tipo": "etiqueta",
-      "pines": [
-        "g40"
-      ],
-      "nombre": "AD"
-    },
-    {
-      "id": "L10",
-      "tipo": "etiqueta",
-      "pines": [
-        "g37"
-      ],
-      "nombre": "GND"
-    },
-    {
-      "id": "L11",
-      "tipo": "etiqueta",
-      "pines": [
-        "d34"
-      ],
-      "nombre": "AD"
-    },
-    {
-      "id": "L12",
-      "tipo": "etiqueta",
-      "pines": [
-        "d37"
-      ],
-      "nombre": "GND"
-    },
-    {
-      "id": "L13",
-      "tipo": "etiqueta",
-      "pines": [
-        "d41"
-      ],
-      "nombre": "BX0"
-    },
-    {
-      "id": "L14",
-      "tipo": "etiqueta",
-      "pines": [
-        "g39"
-      ],
-      "nombre": "BX1"
-    },
-    {
-      "id": "L15",
-      "tipo": "etiqueta",
-      "pines": [
-        "g35"
-      ],
-      "nombre": "BX2"
-    },
-    {
-      "id": "L16",
-      "tipo": "etiqueta",
-      "pines": [
-        "d35"
-      ],
-      "nombre": "BX3"
-    },
-    {
-      "id": "L17",
-      "tipo": "etiqueta",
-      "pines": [
-        "g38"
-      ],
-      "nombre": "5V"
-    },
-    {
-      "id": "L18",
-      "tipo": "etiqueta",
-      "pines": [
-        "d38"
-      ],
-      "nombre": "GND"
-    },
-    {
-      "id": "L19",
-      "tipo": "etiqueta",
-      "pines": [
-        "d48"
-      ],
-      "nombre": "BU0"
-    },
-    {
-      "id": "L20",
-      "tipo": "etiqueta",
-      "pines": [
-        "g49"
-      ],
-      "nombre": "BU1"
-    },
-    {
-      "id": "L21",
-      "tipo": "etiqueta",
-      "pines": [
-        "g44"
-      ],
-      "nombre": "BU2"
-    },
-    {
-      "id": "L22",
-      "tipo": "etiqueta",
-      "pines": [
-        "g42"
-      ],
-      "nombre": "BU3"
-    },
-    {
-      "id": "L23",
-      "tipo": "etiqueta",
-      "pines": [
-        "d47"
-      ],
-      "nombre": "GND"
-    },
-    {
-      "id": "L24",
-      "tipo": "etiqueta",
-      "pines": [
-        "g48"
-      ],
-      "nombre": "BD"
-    },
-    {
-      "id": "L25",
-      "tipo": "etiqueta",
-      "pines": [
-        "g45"
-      ],
-      "nombre": "GND"
-    },
-    {
-      "id": "L26",
-      "tipo": "etiqueta",
-      "pines": [
-        "d42"
-      ],
-      "nombre": "BD"
-    },
-    {
-      "id": "L27",
-      "tipo": "etiqueta",
-      "pines": [
-        "d45"
-      ],
-      "nombre": "GND"
-    },
-    {
-      "id": "L28",
-      "tipo": "etiqueta",
-      "pines": [
-        "d49"
-      ],
-      "nombre": "BY0"
-    },
-    {
-      "id": "L29",
-      "tipo": "etiqueta",
-      "pines": [
-        "g47"
-      ],
-      "nombre": "BY1"
-    },
-    {
-      "id": "L30",
-      "tipo": "etiqueta",
-      "pines": [
-        "g43"
-      ],
-      "nombre": "BY2"
-    },
-    {
-      "id": "L31",
-      "tipo": "etiqueta",
-      "pines": [
-        "d43"
-      ],
-      "nombre": "BY3"
-    },
-    {
-      "id": "L32",
-      "tipo": "etiqueta",
-      "pines": [
-        "g46"
-      ],
-      "nombre": "5V"
-    },
-    {
-      "id": "L33",
-      "tipo": "etiqueta",
-      "pines": [
-        "d46"
-      ],
-      "nombre": "GND"
-    },
-    {
-      "id": "L34",
-      "tipo": "etiqueta",
-      "pines": [
-        "d56"
-      ],
-      "nombre": "BX0"
-    },
-    {
-      "id": "L35",
-      "tipo": "etiqueta",
-      "pines": [
-        "g57"
-      ],
-      "nombre": "BX1"
-    },
-    {
-      "id": "L36",
-      "tipo": "etiqueta",
-      "pines": [
-        "g52"
-      ],
-      "nombre": "BX2"
-    },
-    {
-      "id": "L37",
-      "tipo": "etiqueta",
-      "pines": [
-        "g50"
-      ],
-      "nombre": "BX3"
-    },
-    {
-      "id": "L38",
-      "tipo": "etiqueta",
-      "pines": [
-        "d55"
-      ],
-      "nombre": "Y0S"
-    },
-    {
-      "id": "L39",
-      "tipo": "etiqueta",
-      "pines": [
-        "g56"
-      ],
-      "nombre": "Y1S"
-    },
-    {
-      "id": "L40",
-      "tipo": "etiqueta",
-      "pines": [
-        "g53"
-      ],
-      "nombre": "Y2S"
-    },
-    {
-      "id": "L41",
-      "tipo": "etiqueta",
-      "pines": [
-        "d50"
-      ],
-      "nombre": "Y3S"
-    },
-    {
-      "id": "L42",
-      "tipo": "etiqueta",
-      "pines": [
-        "d53"
-      ],
-      "nombre": "S"
-    },
-    {
-      "id": "L43",
-      "tipo": "etiqueta",
-      "pines": [
-        "d57"
-      ],
-      "nombre": "R0"
-    },
-    {
-      "id": "L44",
-      "tipo": "etiqueta",
-      "pines": [
-        "g55"
-      ],
-      "nombre": "R1"
-    },
-    {
-      "id": "L45",
-      "tipo": "etiqueta",
-      "pines": [
-        "g51"
-      ],
-      "nombre": "R2"
-    },
-    {
-      "id": "L46",
-      "tipo": "etiqueta",
-      "pines": [
-        "d51"
-      ],
-      "nombre": "R3"
-    },
-    {
-      "id": "L47",
-      "tipo": "etiqueta",
-      "pines": [
-        "d52"
-      ],
-      "nombre": "C4"
-    },
-    {
-      "id": "L48",
-      "tipo": "etiqueta",
-      "pines": [
-        "g54"
-      ],
-      "nombre": "5V"
-    },
-    {
-      "id": "L49",
-      "tipo": "etiqueta",
-      "pines": [
-        "d54"
-      ],
-      "nombre": "GND"
-    },
-    {
-      "id": "L50",
-      "tipo": "etiqueta",
-      "pines": [
-        "g1@2"
-      ],
-      "nombre": "BY0"
-    },
-    {
-      "id": "L51",
-      "tipo": "etiqueta",
-      "pines": [
-        "g2@2"
-      ],
-      "nombre": "S"
-    },
-    {
-      "id": "L52",
-      "tipo": "etiqueta",
-      "pines": [
-        "g3@2"
-      ],
-      "nombre": "Y0S"
-    },
-    {
-      "id": "L53",
-      "tipo": "etiqueta",
-      "pines": [
-        "g4@2"
-      ],
-      "nombre": "BY1"
-    },
-    {
-      "id": "L54",
-      "tipo": "etiqueta",
-      "pines": [
-        "g5@2"
-      ],
-      "nombre": "S"
-    },
-    {
-      "id": "L55",
-      "tipo": "etiqueta",
-      "pines": [
-        "g6@2"
-      ],
-      "nombre": "Y1S"
-    },
-    {
-      "id": "L56",
-      "tipo": "etiqueta",
-      "pines": [
-        "d6@2"
-      ],
-      "nombre": "BY2"
-    },
-    {
-      "id": "L57",
-      "tipo": "etiqueta",
-      "pines": [
-        "d5@2"
-      ],
-      "nombre": "S"
-    },
-    {
-      "id": "L58",
-      "tipo": "etiqueta",
-      "pines": [
-        "d7@2"
-      ],
-      "nombre": "Y2S"
-    },
-    {
-      "id": "L59",
-      "tipo": "etiqueta",
-      "pines": [
-        "d3@2"
-      ],
-      "nombre": "BY3"
-    },
-    {
-      "id": "L60",
-      "tipo": "etiqueta",
-      "pines": [
-        "d2@2"
-      ],
-      "nombre": "S"
-    },
-    {
-      "id": "L61",
-      "tipo": "etiqueta",
-      "pines": [
-        "d4@2"
-      ],
-      "nombre": "Y3S"
-    },
-    {
-      "id": "L62",
-      "tipo": "etiqueta",
-      "pines": [
-        "d1@2"
-      ],
-      "nombre": "5V"
-    },
-    {
-      "id": "L63",
-      "tipo": "etiqueta",
-      "pines": [
-        "g7@2"
-      ],
-      "nombre": "GND"
-    },
-    {
-      "id": "L64",
-      "tipo": "etiqueta",
-      "pines": [
-        "g8@2"
-      ],
-      "nombre": "R0"
-    },
-    {
-      "id": "L65",
-      "tipo": "etiqueta",
-      "pines": [
-        "g9@2"
-      ],
-      "nombre": "SIG"
-    },
-    {
-      "id": "L66",
-      "tipo": "etiqueta",
-      "pines": [
-        "g10@2"
-      ],
-      "nombre": "XR0"
-    },
-    {
-      "id": "L67",
-      "tipo": "etiqueta",
-      "pines": [
-        "g11@2"
-      ],
-      "nombre": "R1"
-    },
-    {
-      "id": "L68",
-      "tipo": "etiqueta",
-      "pines": [
-        "g12@2"
-      ],
-      "nombre": "SIG"
-    },
-    {
-      "id": "L69",
-      "tipo": "etiqueta",
-      "pines": [
-        "g13@2"
-      ],
-      "nombre": "XR1"
-    },
-    {
-      "id": "L70",
-      "tipo": "etiqueta",
-      "pines": [
-        "d13@2"
-      ],
-      "nombre": "R2"
-    },
-    {
-      "id": "L71",
-      "tipo": "etiqueta",
-      "pines": [
-        "d12@2"
-      ],
-      "nombre": "SIG"
-    },
-    {
-      "id": "L72",
-      "tipo": "etiqueta",
-      "pines": [
-        "d14@2"
-      ],
-      "nombre": "XR2"
-    },
-    {
-      "id": "L73",
-      "tipo": "etiqueta",
-      "pines": [
-        "d10@2"
-      ],
-      "nombre": "R3"
-    },
-    {
-      "id": "L74",
-      "tipo": "etiqueta",
-      "pines": [
-        "d9@2"
-      ],
-      "nombre": "SIG"
-    },
-    {
-      "id": "L75",
-      "tipo": "etiqueta",
-      "pines": [
-        "d11@2"
-      ],
-      "nombre": "XR3"
-    },
-    {
-      "id": "L76",
-      "tipo": "etiqueta",
-      "pines": [
-        "d8@2"
-      ],
-      "nombre": "5V"
-    },
-    {
-      "id": "L77",
-      "tipo": "etiqueta",
-      "pines": [
-        "g14@2"
-      ],
-      "nombre": "GND"
-    },
-    {
-      "id": "L78",
-      "tipo": "etiqueta",
-      "pines": [
-        "g15@2"
-      ],
-      "nombre": "S"
-    },
-    {
-      "id": "L79",
-      "tipo": "etiqueta",
-      "pines": [
-        "g16@2"
-      ],
-      "nombre": "C4"
-    },
-    {
-      "id": "L80",
-      "tipo": "etiqueta",
-      "pines": [
-        "g17@2"
-      ],
-      "nombre": "R4"
-    },
-    {
-      "id": "L81",
-      "tipo": "etiqueta",
-      "pines": [
-        "g18@2"
-      ],
-      "nombre": "R4"
-    },
-    {
-      "id": "L82",
-      "tipo": "etiqueta",
-      "pines": [
-        "g19@2"
-      ],
-      "nombre": "SIG"
-    },
-    {
-      "id": "L83",
-      "tipo": "etiqueta",
-      "pines": [
-        "g20@2"
-      ],
-      "nombre": "XR4"
-    },
-    {
-      "id": "L84",
-      "tipo": "etiqueta",
-      "pines": [
-        "d20@2"
-      ],
-      "nombre": "XR4"
-    },
-    {
-      "id": "L85",
-      "tipo": "etiqueta",
-      "pines": [
-        "d19@2"
-      ],
-      "nombre": "MC4"
-    },
-    {
-      "id": "L86",
-      "tipo": "etiqueta",
-      "pines": [
-        "d21@2"
-      ],
-      "nombre": "M4"
-    },
-    {
-      "id": "L87",
-      "tipo": "etiqueta",
-      "pines": [
-        "d17@2"
-      ],
-      "nombre": "GND"
-    },
-    {
-      "id": "L88",
-      "tipo": "etiqueta",
-      "pines": [
-        "d16@2"
-      ],
-      "nombre": "GND"
-    },
-    {
-      "id": "L89",
-      "tipo": "etiqueta",
-      "pines": [
-        "d15@2"
-      ],
-      "nombre": "5V"
-    },
-    {
-      "id": "L90",
-      "tipo": "etiqueta",
-      "pines": [
-        "g21@2"
-      ],
-      "nombre": "GND"
-    },
-    {
-      "id": "L91",
-      "tipo": "etiqueta",
-      "pines": [
-        "g22@2"
-      ],
-      "nombre": "S"
-    },
-    {
-      "id": "L92",
-      "tipo": "etiqueta",
-      "pines": [
-        "g23@2"
-      ],
-      "nombre": "R4"
-    },
-    {
-      "id": "L93",
-      "tipo": "etiqueta",
-      "pines": [
-        "g24@2"
-      ],
-      "nombre": "SIG"
-    },
-    {
-      "id": "L94",
-      "tipo": "etiqueta",
-      "pines": [
-        "g25@2"
-      ],
-      "nombre": "M4"
-    },
-    {
-      "id": "L95",
-      "tipo": "etiqueta",
-      "pines": [
-        "g26@2"
-      ],
-      "nombre": "M3"
-    },
-    {
-      "id": "L96",
-      "tipo": "etiqueta",
-      "pines": [
-        "g27@2"
-      ],
-      "nombre": "P32"
-    },
-    {
-      "id": "L97",
-      "tipo": "etiqueta",
-      "pines": [
-        "d27@2"
-      ],
-      "nombre": "M2"
-    },
-    {
-      "id": "L98",
-      "tipo": "etiqueta",
-      "pines": [
-        "d26@2"
-      ],
-      "nombre": "M1"
-    },
-    {
-      "id": "L99",
-      "tipo": "etiqueta",
-      "pines": [
-        "d28@2"
-      ],
-      "nombre": "P10"
-    },
-    {
-      "id": "L100",
-      "tipo": "etiqueta",
-      "pines": [
-        "d24@2"
-      ],
-      "nombre": "P32"
-    },
-    {
-      "id": "L101",
-      "tipo": "etiqueta",
-      "pines": [
-        "d23@2"
-      ],
-      "nombre": "P10"
-    },
-    {
-      "id": "L102",
-      "tipo": "etiqueta",
-      "pines": [
-        "d25@2"
-      ],
-      "nombre": "N3"
-    },
-    {
-      "id": "L103",
-      "tipo": "etiqueta",
-      "pines": [
-        "d22@2"
-      ],
-      "nombre": "5V"
-    },
-    {
-      "id": "L104",
-      "tipo": "etiqueta",
-      "pines": [
-        "g28@2"
-      ],
-      "nombre": "GND"
+      "modelo": "SN74LS04"
     },
     {
       "id": "U4",
       "tipo": "chip",
       "pines": [
-        "f29@2"
-      ],
-      "modelo": "SN74LS83AN"
-    },
-    {
-      "id": "U5",
-      "tipo": "chip",
-      "pines": [
-        "f22@3"
+        "f33@2"
       ],
       "modelo": "SN74LS83AN"
     },
@@ -934,23 +134,7 @@
       "id": "U10",
       "tipo": "chip",
       "pines": [
-        "f37@2"
-      ],
-      "modelo": "SN74LS08"
-    },
-    {
-      "id": "U11",
-      "tipo": "chip",
-      "pines": [
-        "f44@2"
-      ],
-      "modelo": "SN74LS08"
-    },
-    {
-      "id": "U12",
-      "tipo": "chip",
-      "pines": [
-        "f1@3"
+        "f42@2"
       ],
       "modelo": "SN74LS08"
     },
@@ -958,7 +142,7 @@
       "id": "U13",
       "tipo": "chip",
       "pines": [
-        "f51@2"
+        "f50@2"
       ],
       "modelo": "SN74LS32"
     },
@@ -966,15 +150,855 @@
       "id": "U14",
       "tipo": "chip",
       "pines": [
-        "f8@3"
+        "f1@3"
       ],
       "modelo": "SN74LS32"
+    },
+    {
+      "id": "U12",
+      "tipo": "chip",
+      "pines": [
+        "f9@3"
+      ],
+      "modelo": "SN74LS08"
+    },
+    {
+      "id": "U5",
+      "tipo": "chip",
+      "pines": [
+        "f17@3"
+      ],
+      "modelo": "SN74LS83AN"
+    },
+    {
+      "id": "U17",
+      "tipo": "chip",
+      "pines": [
+        "f26@3"
+      ],
+      "modelo": "SN74LS48N"
+    },
+    {
+      "id": "U16",
+      "tipo": "chip",
+      "pines": [
+        "f35@3"
+      ],
+      "modelo": "SN74LS48N"
+    },
+    {
+      "id": "L4",
+      "tipo": "etiqueta",
+      "pines": [
+        "d22"
+      ],
+      "nombre": "AU0"
+    },
+    {
+      "id": "L5",
+      "tipo": "etiqueta",
+      "pines": [
+        "g23"
+      ],
+      "nombre": "AU1"
+    },
+    {
+      "id": "L6",
+      "tipo": "etiqueta",
+      "pines": [
+        "g18"
+      ],
+      "nombre": "AU2"
+    },
+    {
+      "id": "L7",
+      "tipo": "etiqueta",
+      "pines": [
+        "g16"
+      ],
+      "nombre": "AU3"
+    },
+    {
+      "id": "L8",
+      "tipo": "etiqueta",
+      "pines": [
+        "d21"
+      ],
+      "nombre": "GND"
+    },
+    {
+      "id": "L9",
+      "tipo": "etiqueta",
+      "pines": [
+        "g22"
+      ],
+      "nombre": "AD"
+    },
+    {
+      "id": "L10",
+      "tipo": "etiqueta",
+      "pines": [
+        "g19"
+      ],
+      "nombre": "GND"
+    },
+    {
+      "id": "L11",
+      "tipo": "etiqueta",
+      "pines": [
+        "d16"
+      ],
+      "nombre": "AD"
+    },
+    {
+      "id": "L12",
+      "tipo": "etiqueta",
+      "pines": [
+        "d19"
+      ],
+      "nombre": "GND"
+    },
+    {
+      "id": "L13",
+      "tipo": "etiqueta",
+      "pines": [
+        "d23"
+      ],
+      "nombre": "BX0"
+    },
+    {
+      "id": "L14",
+      "tipo": "etiqueta",
+      "pines": [
+        "g21"
+      ],
+      "nombre": "BX1"
+    },
+    {
+      "id": "L15",
+      "tipo": "etiqueta",
+      "pines": [
+        "g17"
+      ],
+      "nombre": "BX2"
+    },
+    {
+      "id": "L16",
+      "tipo": "etiqueta",
+      "pines": [
+        "d17"
+      ],
+      "nombre": "BX3"
+    },
+    {
+      "id": "L17",
+      "tipo": "etiqueta",
+      "pines": [
+        "g20"
+      ],
+      "nombre": "5V"
+    },
+    {
+      "id": "L18",
+      "tipo": "etiqueta",
+      "pines": [
+        "d20"
+      ],
+      "nombre": "GND"
+    },
+    {
+      "id": "L19",
+      "tipo": "etiqueta",
+      "pines": [
+        "d31"
+      ],
+      "nombre": "BU0"
+    },
+    {
+      "id": "L20",
+      "tipo": "etiqueta",
+      "pines": [
+        "g32"
+      ],
+      "nombre": "BU1"
+    },
+    {
+      "id": "L21",
+      "tipo": "etiqueta",
+      "pines": [
+        "g27"
+      ],
+      "nombre": "BU2"
+    },
+    {
+      "id": "L22",
+      "tipo": "etiqueta",
+      "pines": [
+        "g25"
+      ],
+      "nombre": "BU3"
+    },
+    {
+      "id": "L23",
+      "tipo": "etiqueta",
+      "pines": [
+        "d30"
+      ],
+      "nombre": "GND"
+    },
+    {
+      "id": "L24",
+      "tipo": "etiqueta",
+      "pines": [
+        "g31"
+      ],
+      "nombre": "BD"
+    },
+    {
+      "id": "L25",
+      "tipo": "etiqueta",
+      "pines": [
+        "g28"
+      ],
+      "nombre": "GND"
+    },
+    {
+      "id": "L26",
+      "tipo": "etiqueta",
+      "pines": [
+        "d25"
+      ],
+      "nombre": "BD"
+    },
+    {
+      "id": "L27",
+      "tipo": "etiqueta",
+      "pines": [
+        "d28"
+      ],
+      "nombre": "GND"
+    },
+    {
+      "id": "L28",
+      "tipo": "etiqueta",
+      "pines": [
+        "d32"
+      ],
+      "nombre": "BY0"
+    },
+    {
+      "id": "L29",
+      "tipo": "etiqueta",
+      "pines": [
+        "g30"
+      ],
+      "nombre": "BY1"
+    },
+    {
+      "id": "L30",
+      "tipo": "etiqueta",
+      "pines": [
+        "g26"
+      ],
+      "nombre": "BY2"
+    },
+    {
+      "id": "L31",
+      "tipo": "etiqueta",
+      "pines": [
+        "d26"
+      ],
+      "nombre": "BY3"
+    },
+    {
+      "id": "L32",
+      "tipo": "etiqueta",
+      "pines": [
+        "g29"
+      ],
+      "nombre": "5V"
+    },
+    {
+      "id": "L33",
+      "tipo": "etiqueta",
+      "pines": [
+        "d29"
+      ],
+      "nombre": "GND"
+    },
+    {
+      "id": "L34",
+      "tipo": "etiqueta",
+      "pines": [
+        "d48"
+      ],
+      "nombre": "BX0"
+    },
+    {
+      "id": "L35",
+      "tipo": "etiqueta",
+      "pines": [
+        "g49"
+      ],
+      "nombre": "BX1"
+    },
+    {
+      "id": "L36",
+      "tipo": "etiqueta",
+      "pines": [
+        "g44"
+      ],
+      "nombre": "BX2"
+    },
+    {
+      "id": "L37",
+      "tipo": "etiqueta",
+      "pines": [
+        "g42"
+      ],
+      "nombre": "BX3"
+    },
+    {
+      "id": "L38",
+      "tipo": "etiqueta",
+      "pines": [
+        "d47"
+      ],
+      "nombre": "Y0S"
+    },
+    {
+      "id": "L39",
+      "tipo": "etiqueta",
+      "pines": [
+        "g48"
+      ],
+      "nombre": "Y1S"
+    },
+    {
+      "id": "L40",
+      "tipo": "etiqueta",
+      "pines": [
+        "g45"
+      ],
+      "nombre": "Y2S"
+    },
+    {
+      "id": "L41",
+      "tipo": "etiqueta",
+      "pines": [
+        "d42"
+      ],
+      "nombre": "Y3S"
+    },
+    {
+      "id": "L42",
+      "tipo": "etiqueta",
+      "pines": [
+        "d45"
+      ],
+      "nombre": "S"
+    },
+    {
+      "id": "L43",
+      "tipo": "etiqueta",
+      "pines": [
+        "d49"
+      ],
+      "nombre": "R0"
+    },
+    {
+      "id": "L44",
+      "tipo": "etiqueta",
+      "pines": [
+        "g47"
+      ],
+      "nombre": "R1"
+    },
+    {
+      "id": "L45",
+      "tipo": "etiqueta",
+      "pines": [
+        "g43"
+      ],
+      "nombre": "R2"
+    },
+    {
+      "id": "L46",
+      "tipo": "etiqueta",
+      "pines": [
+        "d43"
+      ],
+      "nombre": "R3"
+    },
+    {
+      "id": "L47",
+      "tipo": "etiqueta",
+      "pines": [
+        "d44"
+      ],
+      "nombre": "C4"
+    },
+    {
+      "id": "L48",
+      "tipo": "etiqueta",
+      "pines": [
+        "g46"
+      ],
+      "nombre": "5V"
+    },
+    {
+      "id": "L49",
+      "tipo": "etiqueta",
+      "pines": [
+        "d46"
+      ],
+      "nombre": "GND"
+    },
+    {
+      "id": "L50",
+      "tipo": "etiqueta",
+      "pines": [
+        "g34"
+      ],
+      "nombre": "BY0"
+    },
+    {
+      "id": "L51",
+      "tipo": "etiqueta",
+      "pines": [
+        "g35"
+      ],
+      "nombre": "S"
+    },
+    {
+      "id": "L52",
+      "tipo": "etiqueta",
+      "pines": [
+        "g36"
+      ],
+      "nombre": "Y0S"
+    },
+    {
+      "id": "L53",
+      "tipo": "etiqueta",
+      "pines": [
+        "g37"
+      ],
+      "nombre": "BY1"
+    },
+    {
+      "id": "L54",
+      "tipo": "etiqueta",
+      "pines": [
+        "g38"
+      ],
+      "nombre": "S"
+    },
+    {
+      "id": "L55",
+      "tipo": "etiqueta",
+      "pines": [
+        "g39"
+      ],
+      "nombre": "Y1S"
+    },
+    {
+      "id": "L56",
+      "tipo": "etiqueta",
+      "pines": [
+        "d39"
+      ],
+      "nombre": "BY2"
+    },
+    {
+      "id": "L57",
+      "tipo": "etiqueta",
+      "pines": [
+        "d38"
+      ],
+      "nombre": "S"
+    },
+    {
+      "id": "L58",
+      "tipo": "etiqueta",
+      "pines": [
+        "d40"
+      ],
+      "nombre": "Y2S"
+    },
+    {
+      "id": "L59",
+      "tipo": "etiqueta",
+      "pines": [
+        "d36"
+      ],
+      "nombre": "BY3"
+    },
+    {
+      "id": "L60",
+      "tipo": "etiqueta",
+      "pines": [
+        "d35"
+      ],
+      "nombre": "S"
+    },
+    {
+      "id": "L61",
+      "tipo": "etiqueta",
+      "pines": [
+        "d37"
+      ],
+      "nombre": "Y3S"
+    },
+    {
+      "id": "L62",
+      "tipo": "etiqueta",
+      "pines": [
+        "d34"
+      ],
+      "nombre": "5V"
+    },
+    {
+      "id": "L63",
+      "tipo": "etiqueta",
+      "pines": [
+        "g40"
+      ],
+      "nombre": "GND"
+    },
+    {
+      "id": "L64",
+      "tipo": "etiqueta",
+      "pines": [
+        "g51"
+      ],
+      "nombre": "R0"
+    },
+    {
+      "id": "L65",
+      "tipo": "etiqueta",
+      "pines": [
+        "g52"
+      ],
+      "nombre": "SIG"
+    },
+    {
+      "id": "L66",
+      "tipo": "etiqueta",
+      "pines": [
+        "g53"
+      ],
+      "nombre": "XR0"
+    },
+    {
+      "id": "L67",
+      "tipo": "etiqueta",
+      "pines": [
+        "g54"
+      ],
+      "nombre": "R1"
+    },
+    {
+      "id": "L68",
+      "tipo": "etiqueta",
+      "pines": [
+        "g55"
+      ],
+      "nombre": "SIG"
+    },
+    {
+      "id": "L69",
+      "tipo": "etiqueta",
+      "pines": [
+        "g56"
+      ],
+      "nombre": "XR1"
+    },
+    {
+      "id": "L70",
+      "tipo": "etiqueta",
+      "pines": [
+        "d56"
+      ],
+      "nombre": "R2"
+    },
+    {
+      "id": "L71",
+      "tipo": "etiqueta",
+      "pines": [
+        "d55"
+      ],
+      "nombre": "SIG"
+    },
+    {
+      "id": "L72",
+      "tipo": "etiqueta",
+      "pines": [
+        "d57"
+      ],
+      "nombre": "XR2"
+    },
+    {
+      "id": "L73",
+      "tipo": "etiqueta",
+      "pines": [
+        "d53"
+      ],
+      "nombre": "R3"
+    },
+    {
+      "id": "L74",
+      "tipo": "etiqueta",
+      "pines": [
+        "d52"
+      ],
+      "nombre": "SIG"
+    },
+    {
+      "id": "L75",
+      "tipo": "etiqueta",
+      "pines": [
+        "d54"
+      ],
+      "nombre": "XR3"
+    },
+    {
+      "id": "L76",
+      "tipo": "etiqueta",
+      "pines": [
+        "d51"
+      ],
+      "nombre": "5V"
+    },
+    {
+      "id": "L77",
+      "tipo": "etiqueta",
+      "pines": [
+        "g57"
+      ],
+      "nombre": "GND"
+    },
+    {
+      "id": "L78",
+      "tipo": "etiqueta",
+      "pines": [
+        "g9@2"
+      ],
+      "nombre": "S"
+    },
+    {
+      "id": "L79",
+      "tipo": "etiqueta",
+      "pines": [
+        "g10@2"
+      ],
+      "nombre": "C4"
+    },
+    {
+      "id": "L80",
+      "tipo": "etiqueta",
+      "pines": [
+        "g11@2"
+      ],
+      "nombre": "R4"
+    },
+    {
+      "id": "L81",
+      "tipo": "etiqueta",
+      "pines": [
+        "g12@2"
+      ],
+      "nombre": "R4"
+    },
+    {
+      "id": "L82",
+      "tipo": "etiqueta",
+      "pines": [
+        "g13@2"
+      ],
+      "nombre": "SIG"
+    },
+    {
+      "id": "L83",
+      "tipo": "etiqueta",
+      "pines": [
+        "g14@2"
+      ],
+      "nombre": "XR4"
+    },
+    {
+      "id": "L84",
+      "tipo": "etiqueta",
+      "pines": [
+        "d14@2"
+      ],
+      "nombre": "XR4"
+    },
+    {
+      "id": "L85",
+      "tipo": "etiqueta",
+      "pines": [
+        "d13@2"
+      ],
+      "nombre": "MC4"
+    },
+    {
+      "id": "L86",
+      "tipo": "etiqueta",
+      "pines": [
+        "d15@2"
+      ],
+      "nombre": "M4"
+    },
+    {
+      "id": "L87",
+      "tipo": "etiqueta",
+      "pines": [
+        "d11@2"
+      ],
+      "nombre": "GND"
+    },
+    {
+      "id": "L88",
+      "tipo": "etiqueta",
+      "pines": [
+        "d10@2"
+      ],
+      "nombre": "GND"
+    },
+    {
+      "id": "L89",
+      "tipo": "etiqueta",
+      "pines": [
+        "d9@2"
+      ],
+      "nombre": "5V"
+    },
+    {
+      "id": "L90",
+      "tipo": "etiqueta",
+      "pines": [
+        "g15@2"
+      ],
+      "nombre": "GND"
+    },
+    {
+      "id": "L91",
+      "tipo": "etiqueta",
+      "pines": [
+        "g17@2"
+      ],
+      "nombre": "S"
+    },
+    {
+      "id": "L92",
+      "tipo": "etiqueta",
+      "pines": [
+        "g18@2"
+      ],
+      "nombre": "R4"
+    },
+    {
+      "id": "L93",
+      "tipo": "etiqueta",
+      "pines": [
+        "g19@2"
+      ],
+      "nombre": "SIG"
+    },
+    {
+      "id": "L94",
+      "tipo": "etiqueta",
+      "pines": [
+        "g20@2"
+      ],
+      "nombre": "M4"
+    },
+    {
+      "id": "L95",
+      "tipo": "etiqueta",
+      "pines": [
+        "g21@2"
+      ],
+      "nombre": "M3"
+    },
+    {
+      "id": "L96",
+      "tipo": "etiqueta",
+      "pines": [
+        "g22@2"
+      ],
+      "nombre": "P32"
+    },
+    {
+      "id": "L97",
+      "tipo": "etiqueta",
+      "pines": [
+        "d22@2"
+      ],
+      "nombre": "M2"
+    },
+    {
+      "id": "L98",
+      "tipo": "etiqueta",
+      "pines": [
+        "d21@2"
+      ],
+      "nombre": "M1"
+    },
+    {
+      "id": "L99",
+      "tipo": "etiqueta",
+      "pines": [
+        "d23@2"
+      ],
+      "nombre": "P10"
+    },
+    {
+      "id": "L100",
+      "tipo": "etiqueta",
+      "pines": [
+        "d19@2"
+      ],
+      "nombre": "P32"
+    },
+    {
+      "id": "L101",
+      "tipo": "etiqueta",
+      "pines": [
+        "d18@2"
+      ],
+      "nombre": "P10"
+    },
+    {
+      "id": "L102",
+      "tipo": "etiqueta",
+      "pines": [
+        "d20@2"
+      ],
+      "nombre": "N3"
+    },
+    {
+      "id": "L103",
+      "tipo": "etiqueta",
+      "pines": [
+        "d17@2"
+      ],
+      "nombre": "5V"
+    },
+    {
+      "id": "L104",
+      "tipo": "etiqueta",
+      "pines": [
+        "g23@2"
+      ],
+      "nombre": "GND"
     },
     {
       "id": "L105",
       "tipo": "etiqueta",
       "pines": [
-        "d35@2"
+        "d39@2"
       ],
       "nombre": "XR0"
     },
@@ -982,7 +1006,7 @@
       "id": "L106",
       "tipo": "etiqueta",
       "pines": [
-        "g36@2"
+        "g40@2"
       ],
       "nombre": "XR1"
     },
@@ -990,7 +1014,7 @@
       "id": "L107",
       "tipo": "etiqueta",
       "pines": [
-        "g31@2"
+        "g35@2"
       ],
       "nombre": "XR2"
     },
@@ -998,7 +1022,7 @@
       "id": "L108",
       "tipo": "etiqueta",
       "pines": [
-        "g29@2"
+        "g33@2"
       ],
       "nombre": "XR3"
     },
@@ -1006,7 +1030,7 @@
       "id": "L109",
       "tipo": "etiqueta",
       "pines": [
-        "d34@2"
+        "d38@2"
       ],
       "nombre": "GND"
     },
@@ -1014,7 +1038,7 @@
       "id": "L110",
       "tipo": "etiqueta",
       "pines": [
-        "g35@2"
+        "g39@2"
       ],
       "nombre": "GND"
     },
@@ -1022,7 +1046,7 @@
       "id": "L111",
       "tipo": "etiqueta",
       "pines": [
-        "g32@2"
+        "g36@2"
       ],
       "nombre": "GND"
     },
@@ -1030,7 +1054,7 @@
       "id": "L112",
       "tipo": "etiqueta",
       "pines": [
-        "d29@2"
+        "d33@2"
       ],
       "nombre": "GND"
     },
@@ -1038,7 +1062,7 @@
       "id": "L113",
       "tipo": "etiqueta",
       "pines": [
-        "d32@2"
+        "d36@2"
       ],
       "nombre": "SIG"
     },
@@ -1046,7 +1070,7 @@
       "id": "L114",
       "tipo": "etiqueta",
       "pines": [
-        "d36@2"
+        "d40@2"
       ],
       "nombre": "M0"
     },
@@ -1054,7 +1078,7 @@
       "id": "L115",
       "tipo": "etiqueta",
       "pines": [
-        "g34@2"
+        "g38@2"
       ],
       "nombre": "M1"
     },
@@ -1062,7 +1086,7 @@
       "id": "L116",
       "tipo": "etiqueta",
       "pines": [
-        "g30@2"
+        "g34@2"
       ],
       "nombre": "M2"
     },
@@ -1070,7 +1094,7 @@
       "id": "L117",
       "tipo": "etiqueta",
       "pines": [
-        "d30@2"
+        "d34@2"
       ],
       "nombre": "M3"
     },
@@ -1078,7 +1102,7 @@
       "id": "L118",
       "tipo": "etiqueta",
       "pines": [
-        "d31@2"
+        "d35@2"
       ],
       "nombre": "MC4"
     },
@@ -1086,7 +1110,7 @@
       "id": "L119",
       "tipo": "etiqueta",
       "pines": [
-        "g33@2"
+        "g37@2"
       ],
       "nombre": "5V"
     },
@@ -1094,7 +1118,7 @@
       "id": "L120",
       "tipo": "etiqueta",
       "pines": [
-        "d33@2"
+        "d37@2"
       ],
       "nombre": "GND"
     },
@@ -1102,7 +1126,7 @@
       "id": "L121",
       "tipo": "etiqueta",
       "pines": [
-        "d28@3"
+        "d23@3"
       ],
       "nombre": "M1"
     },
@@ -1110,7 +1134,7 @@
       "id": "L122",
       "tipo": "etiqueta",
       "pines": [
-        "g29@3"
+        "g24@3"
       ],
       "nombre": "M2"
     },
@@ -1118,7 +1142,7 @@
       "id": "L123",
       "tipo": "etiqueta",
       "pines": [
-        "g24@3"
+        "g19@3"
       ],
       "nombre": "M3"
     },
@@ -1126,7 +1150,7 @@
       "id": "L124",
       "tipo": "etiqueta",
       "pines": [
-        "g22@3"
+        "g17@3"
       ],
       "nombre": "M4"
     },
@@ -1134,7 +1158,7 @@
       "id": "L125",
       "tipo": "etiqueta",
       "pines": [
-        "d27@3"
+        "d22@3"
       ],
       "nombre": "N0"
     },
@@ -1142,7 +1166,7 @@
       "id": "L126",
       "tipo": "etiqueta",
       "pines": [
-        "g28@3"
+        "g23@3"
       ],
       "nombre": "N1"
     },
@@ -1150,7 +1174,7 @@
       "id": "L127",
       "tipo": "etiqueta",
       "pines": [
-        "g25@3"
+        "g20@3"
       ],
       "nombre": "N2"
     },
@@ -1158,7 +1182,7 @@
       "id": "L128",
       "tipo": "etiqueta",
       "pines": [
-        "d22@3"
+        "d17@3"
       ],
       "nombre": "N3"
     },
@@ -1166,7 +1190,7 @@
       "id": "L129",
       "tipo": "etiqueta",
       "pines": [
-        "d25@3"
+        "d20@3"
       ],
       "nombre": "GND"
     },
@@ -1174,7 +1198,7 @@
       "id": "L130",
       "tipo": "etiqueta",
       "pines": [
-        "d29@3"
+        "d24@3"
       ],
       "nombre": "T0"
     },
@@ -1182,7 +1206,7 @@
       "id": "L131",
       "tipo": "etiqueta",
       "pines": [
-        "g27@3"
+        "g22@3"
       ],
       "nombre": "T1"
     },
@@ -1190,7 +1214,7 @@
       "id": "L132",
       "tipo": "etiqueta",
       "pines": [
-        "g23@3"
+        "g18@3"
       ],
       "nombre": "T2"
     },
@@ -1198,7 +1222,7 @@
       "id": "L133",
       "tipo": "etiqueta",
       "pines": [
-        "d23@3"
+        "d18@3"
       ],
       "nombre": "T3"
     },
@@ -1206,7 +1230,7 @@
       "id": "L134",
       "tipo": "etiqueta",
       "pines": [
-        "d24@3"
+        "d19@3"
       ],
       "nombre": "T4"
     },
@@ -1214,7 +1238,7 @@
       "id": "L135",
       "tipo": "etiqueta",
       "pines": [
-        "g26@3"
+        "g21@3"
       ],
       "nombre": "5V"
     },
@@ -1222,7 +1246,7 @@
       "id": "L136",
       "tipo": "etiqueta",
       "pines": [
-        "d26@3"
+        "d21@3"
       ],
       "nombre": "GND"
     },
@@ -1230,7 +1254,7 @@
       "id": "L137",
       "tipo": "etiqueta",
       "pines": [
-        "g37@2"
+        "g42@2"
       ],
       "nombre": "M4"
     },
@@ -1238,7 +1262,7 @@
       "id": "L138",
       "tipo": "etiqueta",
       "pines": [
-        "g38@2"
+        "g43@2"
       ],
       "nombre": "O21"
     },
@@ -1246,7 +1270,7 @@
       "id": "L139",
       "tipo": "etiqueta",
       "pines": [
-        "g39@2"
+        "g44@2"
       ],
       "nombre": "G10"
     },
@@ -1254,7 +1278,7 @@
       "id": "L140",
       "tipo": "etiqueta",
       "pines": [
-        "g40@2"
+        "g45@2"
       ],
       "nombre": "G10"
     },
@@ -1262,7 +1286,7 @@
       "id": "L141",
       "tipo": "etiqueta",
       "pines": [
-        "g41@2"
+        "g46@2"
       ],
       "nombre": "NOTN3"
     },
@@ -1270,7 +1294,7 @@
       "id": "L142",
       "tipo": "etiqueta",
       "pines": [
-        "g42@2"
+        "g47@2"
       ],
       "nombre": "N2"
     },
@@ -1278,7 +1302,7 @@
       "id": "L143",
       "tipo": "etiqueta",
       "pines": [
-        "d42@2"
+        "d47@2"
       ],
       "nombre": "M3"
     },
@@ -1286,7 +1310,7 @@
       "id": "L144",
       "tipo": "etiqueta",
       "pines": [
-        "d41@2"
+        "d46@2"
       ],
       "nombre": "O01"
     },
@@ -1294,7 +1318,7 @@
       "id": "L145",
       "tipo": "etiqueta",
       "pines": [
-        "d43@2"
+        "d48@2"
       ],
       "nombre": "P2"
     },
@@ -1302,7 +1326,7 @@
       "id": "L146",
       "tipo": "etiqueta",
       "pines": [
-        "d39@2"
+        "d44@2"
       ],
       "nombre": "G5"
     },
@@ -1310,7 +1334,7 @@
       "id": "L147",
       "tipo": "etiqueta",
       "pines": [
-        "d38@2"
+        "d43@2"
       ],
       "nombre": "NOTN3"
     },
@@ -1318,7 +1342,7 @@
       "id": "L148",
       "tipo": "etiqueta",
       "pines": [
-        "d40@2"
+        "d45@2"
       ],
       "nombre": "N1"
     },
@@ -1326,7 +1350,7 @@
       "id": "L149",
       "tipo": "etiqueta",
       "pines": [
-        "d37@2"
+        "d42@2"
       ],
       "nombre": "5V"
     },
@@ -1334,7 +1358,7 @@
       "id": "L150",
       "tipo": "etiqueta",
       "pines": [
-        "g43@2"
+        "g48@2"
       ],
       "nombre": "GND"
     },
@@ -1342,7 +1366,7 @@
       "id": "L151",
       "tipo": "etiqueta",
       "pines": [
-        "g44@2"
+        "g1@2"
       ],
       "nombre": "P2"
     },
@@ -1350,7 +1374,7 @@
       "id": "L152",
       "tipo": "etiqueta",
       "pines": [
-        "g45@2"
+        "g2@2"
       ],
       "nombre": "NOTM4"
     },
@@ -1358,7 +1382,7 @@
       "id": "L153",
       "tipo": "etiqueta",
       "pines": [
-        "g46@2"
+        "g3@2"
       ],
       "nombre": "K1"
     },
@@ -1366,7 +1390,7 @@
       "id": "L154",
       "tipo": "etiqueta",
       "pines": [
-        "g47@2"
+        "g4@2"
       ],
       "nombre": "NOTM2"
     },
@@ -1374,7 +1398,7 @@
       "id": "L155",
       "tipo": "etiqueta",
       "pines": [
-        "g48@2"
+        "g5@2"
       ],
       "nombre": "NOTM3"
     },
@@ -1382,7 +1406,7 @@
       "id": "L156",
       "tipo": "etiqueta",
       "pines": [
-        "g49@2"
+        "g6@2"
       ],
       "nombre": "Q"
     },
@@ -1390,7 +1414,7 @@
       "id": "L157",
       "tipo": "etiqueta",
       "pines": [
-        "d49@2"
+        "d6@2"
       ],
       "nombre": "M4"
     },
@@ -1398,7 +1422,7 @@
       "id": "L158",
       "tipo": "etiqueta",
       "pines": [
-        "d48@2"
+        "d5@2"
       ],
       "nombre": "Q"
     },
@@ -1406,7 +1430,7 @@
       "id": "L159",
       "tipo": "etiqueta",
       "pines": [
-        "d50@2"
+        "d7@2"
       ],
       "nombre": "K2"
     },
@@ -1414,7 +1438,7 @@
       "id": "L160",
       "tipo": "etiqueta",
       "pines": [
-        "d46@2"
+        "d3@2"
       ],
       "nombre": "GND"
     },
@@ -1422,7 +1446,7 @@
       "id": "L161",
       "tipo": "etiqueta",
       "pines": [
-        "d45@2"
+        "d2@2"
       ],
       "nombre": "GND"
     },
@@ -1430,7 +1454,7 @@
       "id": "L162",
       "tipo": "etiqueta",
       "pines": [
-        "d44@2"
+        "d1@2"
       ],
       "nombre": "5V"
     },
@@ -1438,7 +1462,7 @@
       "id": "L163",
       "tipo": "etiqueta",
       "pines": [
-        "g50@2"
+        "g7@2"
       ],
       "nombre": "GND"
     },
@@ -1446,7 +1470,7 @@
       "id": "L164",
       "tipo": "etiqueta",
       "pines": [
-        "g1@3"
+        "g9@3"
       ],
       "nombre": "M1"
     },
@@ -1454,7 +1478,7 @@
       "id": "L165",
       "tipo": "etiqueta",
       "pines": [
-        "g2@3"
+        "g10@3"
       ],
       "nombre": "M2"
     },
@@ -1462,7 +1486,7 @@
       "id": "L166",
       "tipo": "etiqueta",
       "pines": [
-        "g3@3"
+        "g11@3"
       ],
       "nombre": "P01"
     },
@@ -1470,7 +1494,7 @@
       "id": "L167",
       "tipo": "etiqueta",
       "pines": [
-        "g4@3"
+        "g12@3"
       ],
       "nombre": "P01"
     },
@@ -1478,7 +1502,7 @@
       "id": "L168",
       "tipo": "etiqueta",
       "pines": [
-        "g5@3"
+        "g13@3"
       ],
       "nombre": "M3"
     },
@@ -1486,7 +1510,7 @@
       "id": "L169",
       "tipo": "etiqueta",
       "pines": [
-        "g6@3"
+        "g14@3"
       ],
       "nombre": "K3"
     },
@@ -1494,7 +1518,7 @@
       "id": "L170",
       "tipo": "etiqueta",
       "pines": [
-        "d6@3"
+        "d14@3"
       ],
       "nombre": "GND"
     },
@@ -1502,7 +1526,7 @@
       "id": "L171",
       "tipo": "etiqueta",
       "pines": [
-        "d5@3"
+        "d13@3"
       ],
       "nombre": "GND"
     },
@@ -1510,7 +1534,7 @@
       "id": "L172",
       "tipo": "etiqueta",
       "pines": [
-        "d3@3"
+        "d11@3"
       ],
       "nombre": "GND"
     },
@@ -1518,7 +1542,7 @@
       "id": "L173",
       "tipo": "etiqueta",
       "pines": [
-        "d2@3"
+        "d10@3"
       ],
       "nombre": "GND"
     },
@@ -1526,7 +1550,7 @@
       "id": "L174",
       "tipo": "etiqueta",
       "pines": [
-        "d1@3"
+        "d9@3"
       ],
       "nombre": "5V"
     },
@@ -1534,7 +1558,7 @@
       "id": "L175",
       "tipo": "etiqueta",
       "pines": [
-        "g7@3"
+        "g15@3"
       ],
       "nombre": "GND"
     },
@@ -1542,7 +1566,7 @@
       "id": "L176",
       "tipo": "etiqueta",
       "pines": [
-        "g51@2"
+        "g50@2"
       ],
       "nombre": "M3"
     },
@@ -1550,7 +1574,7 @@
       "id": "L177",
       "tipo": "etiqueta",
       "pines": [
-        "g52@2"
+        "g51@2"
       ],
       "nombre": "M2"
     },
@@ -1558,7 +1582,7 @@
       "id": "L178",
       "tipo": "etiqueta",
       "pines": [
-        "g53@2"
+        "g52@2"
       ],
       "nombre": "O21"
     },
@@ -1566,7 +1590,7 @@
       "id": "L179",
       "tipo": "etiqueta",
       "pines": [
-        "g54@2"
+        "g53@2"
       ],
       "nombre": "M1"
     },
@@ -1574,7 +1598,7 @@
       "id": "L180",
       "tipo": "etiqueta",
       "pines": [
-        "g55@2"
+        "g54@2"
       ],
       "nombre": "M2"
     },
@@ -1582,7 +1606,7 @@
       "id": "L181",
       "tipo": "etiqueta",
       "pines": [
-        "g56@2"
+        "g55@2"
       ],
       "nombre": "O01"
     },
@@ -1590,7 +1614,7 @@
       "id": "L182",
       "tipo": "etiqueta",
       "pines": [
-        "d56@2"
+        "d55@2"
       ],
       "nombre": "M4"
     },
@@ -1598,7 +1622,7 @@
       "id": "L183",
       "tipo": "etiqueta",
       "pines": [
-        "d55@2"
+        "d54@2"
       ],
       "nombre": "P2"
     },
@@ -1606,7 +1630,7 @@
       "id": "L184",
       "tipo": "etiqueta",
       "pines": [
-        "d57@2"
+        "d56@2"
       ],
       "nombre": "G5"
     },
@@ -1614,7 +1638,7 @@
       "id": "L185",
       "tipo": "etiqueta",
       "pines": [
-        "d53@2"
+        "d52@2"
       ],
       "nombre": "GND"
     },
@@ -1622,7 +1646,7 @@
       "id": "L186",
       "tipo": "etiqueta",
       "pines": [
-        "d52@2"
+        "d51@2"
       ],
       "nombre": "GND"
     },
@@ -1630,7 +1654,7 @@
       "id": "L187",
       "tipo": "etiqueta",
       "pines": [
-        "d51@2"
+        "d50@2"
       ],
       "nombre": "5V"
     },
@@ -1638,7 +1662,7 @@
       "id": "L188",
       "tipo": "etiqueta",
       "pines": [
-        "g57@2"
+        "g56@2"
       ],
       "nombre": "GND"
     },
@@ -1646,7 +1670,7 @@
       "id": "L189",
       "tipo": "etiqueta",
       "pines": [
-        "g8@3"
+        "g1@3"
       ],
       "nombre": "K1"
     },
@@ -1654,7 +1678,7 @@
       "id": "L190",
       "tipo": "etiqueta",
       "pines": [
-        "g9@3"
+        "g2@3"
       ],
       "nombre": "K2"
     },
@@ -1662,7 +1686,7 @@
       "id": "L191",
       "tipo": "etiqueta",
       "pines": [
-        "g10@3"
+        "g3@3"
       ],
       "nombre": "O12"
     },
@@ -1670,7 +1694,7 @@
       "id": "L192",
       "tipo": "etiqueta",
       "pines": [
-        "g11@3"
+        "g4@3"
       ],
       "nombre": "O12"
     },
@@ -1678,7 +1702,7 @@
       "id": "L193",
       "tipo": "etiqueta",
       "pines": [
-        "g12@3"
+        "g5@3"
       ],
       "nombre": "K3"
     },
@@ -1686,7 +1710,7 @@
       "id": "L194",
       "tipo": "etiqueta",
       "pines": [
-        "g13@3"
+        "g6@3"
       ],
       "nombre": "N0"
     },
@@ -1694,7 +1718,7 @@
       "id": "L195",
       "tipo": "etiqueta",
       "pines": [
-        "d13@3"
+        "d6@3"
       ],
       "nombre": "GND"
     },
@@ -1702,7 +1726,7 @@
       "id": "L196",
       "tipo": "etiqueta",
       "pines": [
-        "d12@3"
+        "d5@3"
       ],
       "nombre": "GND"
     },
@@ -1710,7 +1734,7 @@
       "id": "L197",
       "tipo": "etiqueta",
       "pines": [
-        "d10@3"
+        "d3@3"
       ],
       "nombre": "GND"
     },
@@ -1718,7 +1742,7 @@
       "id": "L198",
       "tipo": "etiqueta",
       "pines": [
-        "d9@3"
+        "d2@3"
       ],
       "nombre": "GND"
     },
@@ -1726,7 +1750,7 @@
       "id": "L199",
       "tipo": "etiqueta",
       "pines": [
-        "d8@3"
+        "d1@3"
       ],
       "nombre": "5V"
     },
@@ -1734,7 +1758,7 @@
       "id": "L200",
       "tipo": "etiqueta",
       "pines": [
-        "g14@3"
+        "g7@3"
       ],
       "nombre": "GND"
     },
@@ -1805,34 +1829,10 @@
       "nombre": "GND"
     },
     {
-      "id": "U15",
-      "tipo": "chip",
-      "pines": [
-        "f15@3"
-      ],
-      "modelo": "SN74LS04"
-    },
-    {
-      "id": "U16",
-      "tipo": "chip",
-      "pines": [
-        "f30@3"
-      ],
-      "modelo": "SN74LS48N"
-    },
-    {
-      "id": "U17",
-      "tipo": "chip",
-      "pines": [
-        "f38@3"
-      ],
-      "modelo": "SN74LS48N"
-    },
-    {
       "id": "L207",
       "tipo": "etiqueta",
       "pines": [
-        "g15@3"
+        "g25@2"
       ],
       "nombre": "N3"
     },
@@ -1840,7 +1840,7 @@
       "id": "L208",
       "tipo": "etiqueta",
       "pines": [
-        "g16@3"
+        "g26@2"
       ],
       "nombre": "NOTN3"
     },
@@ -1848,7 +1848,7 @@
       "id": "L209",
       "tipo": "etiqueta",
       "pines": [
-        "g17@3"
+        "g27@2"
       ],
       "nombre": "M4"
     },
@@ -1856,7 +1856,7 @@
       "id": "L210",
       "tipo": "etiqueta",
       "pines": [
-        "g18@3"
+        "g28@2"
       ],
       "nombre": "NOTM4"
     },
@@ -1864,7 +1864,7 @@
       "id": "L211",
       "tipo": "etiqueta",
       "pines": [
-        "g19@3"
+        "g29@2"
       ],
       "nombre": "M2"
     },
@@ -1872,7 +1872,7 @@
       "id": "L212",
       "tipo": "etiqueta",
       "pines": [
-        "g20@3"
+        "g30@2"
       ],
       "nombre": "NOTM2"
     },
@@ -1880,7 +1880,7 @@
       "id": "L213",
       "tipo": "etiqueta",
       "pines": [
-        "d20@3"
+        "d30@2"
       ],
       "nombre": "M3"
     },
@@ -1888,7 +1888,7 @@
       "id": "L214",
       "tipo": "etiqueta",
       "pines": [
-        "d21@3"
+        "d31@2"
       ],
       "nombre": "NOTM3"
     },
@@ -1896,7 +1896,7 @@
       "id": "L215",
       "tipo": "etiqueta",
       "pines": [
-        "d18@3"
+        "d28@2"
       ],
       "nombre": "SIG"
     },
@@ -1904,7 +1904,7 @@
       "id": "L216",
       "tipo": "etiqueta",
       "pines": [
-        "d19@3"
+        "d29@2"
       ],
       "nombre": "LED_K"
     },
@@ -1912,7 +1912,7 @@
       "id": "L217",
       "tipo": "etiqueta",
       "pines": [
-        "d16@3"
+        "d26@2"
       ],
       "nombre": "GND"
     },
@@ -1920,7 +1920,7 @@
       "id": "L218",
       "tipo": "etiqueta",
       "pines": [
-        "d15@3"
+        "d25@2"
       ],
       "nombre": "5V"
     },
@@ -1928,7 +1928,7 @@
       "id": "L219",
       "tipo": "etiqueta",
       "pines": [
-        "g21@3"
+        "g31@2"
       ],
       "nombre": "GND"
     },
@@ -1936,7 +1936,7 @@
       "id": "L220",
       "tipo": "etiqueta",
       "pines": [
-        "g36@3"
+        "g41@3"
       ],
       "nombre": "T3"
     },
@@ -1944,7 +1944,7 @@
       "id": "L221",
       "tipo": "etiqueta",
       "pines": [
-        "g30@3"
+        "g35@3"
       ],
       "nombre": "T4"
     },
@@ -1952,7 +1952,7 @@
       "id": "L222",
       "tipo": "etiqueta",
       "pines": [
-        "g31@3"
+        "g36@3"
       ],
       "nombre": "GND"
     },
@@ -1960,7 +1960,7 @@
       "id": "L223",
       "tipo": "etiqueta",
       "pines": [
-        "g35@3"
+        "g40@3"
       ],
       "nombre": "GND"
     },
@@ -1968,7 +1968,7 @@
       "id": "L224",
       "tipo": "etiqueta",
       "pines": [
-        "g32@3"
+        "g37@3"
       ],
       "nombre": "5V"
     },
@@ -1976,7 +1976,7 @@
       "id": "L225",
       "tipo": "etiqueta",
       "pines": [
-        "g33@3"
+        "g38@3"
       ],
       "nombre": "5V"
     },
@@ -1984,7 +1984,7 @@
       "id": "L226",
       "tipo": "etiqueta",
       "pines": [
-        "g34@3"
+        "g39@3"
       ],
       "nombre": "5V"
     },
@@ -1992,7 +1992,7 @@
       "id": "L227",
       "tipo": "etiqueta",
       "pines": [
-        "d33@3"
+        "d38@3"
       ],
       "nombre": "TENS_A"
     },
@@ -2000,7 +2000,7 @@
       "id": "L228",
       "tipo": "etiqueta",
       "pines": [
-        "d34@3"
+        "d39@3"
       ],
       "nombre": "TENS_B"
     },
@@ -2008,7 +2008,7 @@
       "id": "L229",
       "tipo": "etiqueta",
       "pines": [
-        "d35@3"
+        "d40@3"
       ],
       "nombre": "TENS_C"
     },
@@ -2016,7 +2016,7 @@
       "id": "L230",
       "tipo": "etiqueta",
       "pines": [
-        "d36@3"
+        "d41@3"
       ],
       "nombre": "TENS_D"
     },
@@ -2024,7 +2024,7 @@
       "id": "L231",
       "tipo": "etiqueta",
       "pines": [
-        "d37@3"
+        "d42@3"
       ],
       "nombre": "TENS_E"
     },
@@ -2032,7 +2032,7 @@
       "id": "L232",
       "tipo": "etiqueta",
       "pines": [
-        "d31@3"
+        "d36@3"
       ],
       "nombre": "TENS_F"
     },
@@ -2040,7 +2040,7 @@
       "id": "L233",
       "tipo": "etiqueta",
       "pines": [
-        "d32@3"
+        "d37@3"
       ],
       "nombre": "TENS_G"
     },
@@ -2048,7 +2048,7 @@
       "id": "L234",
       "tipo": "etiqueta",
       "pines": [
-        "d30@3"
+        "d35@3"
       ],
       "nombre": "5V"
     },
@@ -2056,7 +2056,7 @@
       "id": "L235",
       "tipo": "etiqueta",
       "pines": [
-        "g37@3"
+        "g42@3"
       ],
       "nombre": "GND"
     },
@@ -2064,7 +2064,7 @@
       "id": "L236",
       "tipo": "etiqueta",
       "pines": [
-        "g44@3"
+        "g32@3"
       ],
       "nombre": "M0"
     },
@@ -2072,7 +2072,7 @@
       "id": "L237",
       "tipo": "etiqueta",
       "pines": [
-        "g38@3"
+        "g26@3"
       ],
       "nombre": "T0"
     },
@@ -2080,7 +2080,7 @@
       "id": "L238",
       "tipo": "etiqueta",
       "pines": [
-        "g39@3"
+        "g27@3"
       ],
       "nombre": "T1"
     },
@@ -2088,7 +2088,7 @@
       "id": "L239",
       "tipo": "etiqueta",
       "pines": [
-        "g43@3"
+        "g31@3"
       ],
       "nombre": "T2"
     },
@@ -2096,7 +2096,7 @@
       "id": "L240",
       "tipo": "etiqueta",
       "pines": [
-        "g40@3"
+        "g28@3"
       ],
       "nombre": "5V"
     },
@@ -2104,7 +2104,7 @@
       "id": "L241",
       "tipo": "etiqueta",
       "pines": [
-        "g41@3"
+        "g29@3"
       ],
       "nombre": "5V"
     },
@@ -2112,7 +2112,7 @@
       "id": "L242",
       "tipo": "etiqueta",
       "pines": [
-        "g42@3"
+        "g30@3"
       ],
       "nombre": "5V"
     },
@@ -2120,7 +2120,7 @@
       "id": "L243",
       "tipo": "etiqueta",
       "pines": [
-        "d41@3"
+        "d29@3"
       ],
       "nombre": "UNI_A"
     },
@@ -2128,7 +2128,7 @@
       "id": "L244",
       "tipo": "etiqueta",
       "pines": [
-        "d42@3"
+        "d30@3"
       ],
       "nombre": "UNI_B"
     },
@@ -2136,7 +2136,7 @@
       "id": "L245",
       "tipo": "etiqueta",
       "pines": [
-        "d43@3"
+        "d31@3"
       ],
       "nombre": "UNI_C"
     },
@@ -2144,7 +2144,7 @@
       "id": "L246",
       "tipo": "etiqueta",
       "pines": [
-        "d44@3"
+        "d32@3"
       ],
       "nombre": "UNI_D"
     },
@@ -2152,7 +2152,7 @@
       "id": "L247",
       "tipo": "etiqueta",
       "pines": [
-        "d45@3"
+        "d33@3"
       ],
       "nombre": "UNI_E"
     },
@@ -2160,7 +2160,7 @@
       "id": "L248",
       "tipo": "etiqueta",
       "pines": [
-        "d39@3"
+        "d27@3"
       ],
       "nombre": "UNI_F"
     },
@@ -2168,7 +2168,7 @@
       "id": "L249",
       "tipo": "etiqueta",
       "pines": [
-        "d40@3"
+        "d28@3"
       ],
       "nombre": "UNI_G"
     },
@@ -2176,7 +2176,7 @@
       "id": "L250",
       "tipo": "etiqueta",
       "pines": [
-        "d38@3"
+        "d26@3"
       ],
       "nombre": "5V"
     },
@@ -2184,7 +2184,7 @@
       "id": "L251",
       "tipo": "etiqueta",
       "pines": [
-        "g45@3"
+        "g33@3"
       ],
       "nombre": "GND"
     },
@@ -2192,14 +2192,14 @@
       "id": "DS1",
       "tipo": "display",
       "pines": [
-        "c46@3"
+        "c44@3"
       ]
     },
     {
       "id": "L252",
       "tipo": "etiqueta",
       "pines": [
-        "d49@3"
+        "d47@3"
       ],
       "nombre": "TENS_A"
     },
@@ -2207,7 +2207,7 @@
       "id": "L253",
       "tipo": "etiqueta",
       "pines": [
-        "d50@3"
+        "d48@3"
       ],
       "nombre": "TENS_B"
     },
@@ -2215,7 +2215,7 @@
       "id": "L254",
       "tipo": "etiqueta",
       "pines": [
-        "h49@3"
+        "h47@3"
       ],
       "nombre": "TENS_C"
     },
@@ -2223,7 +2223,7 @@
       "id": "L255",
       "tipo": "etiqueta",
       "pines": [
-        "h47@3"
+        "h45@3"
       ],
       "nombre": "TENS_D"
     },
@@ -2231,7 +2231,7 @@
       "id": "L256",
       "tipo": "etiqueta",
       "pines": [
-        "h46@3"
+        "h44@3"
       ],
       "nombre": "TENS_E"
     },
@@ -2239,7 +2239,7 @@
       "id": "L257",
       "tipo": "etiqueta",
       "pines": [
-        "d47@3"
+        "d45@3"
       ],
       "nombre": "TENS_F"
     },
@@ -2247,7 +2247,7 @@
       "id": "L258",
       "tipo": "etiqueta",
       "pines": [
-        "d46@3"
+        "d44@3"
       ],
       "nombre": "TENS_G"
     },
@@ -2255,7 +2255,7 @@
       "id": "L259",
       "tipo": "etiqueta",
       "pines": [
-        "d48@3"
+        "d46@3"
       ],
       "nombre": "GND"
     },
@@ -2263,7 +2263,7 @@
       "id": "L260",
       "tipo": "etiqueta",
       "pines": [
-        "h48@3"
+        "h46@3"
       ],
       "nombre": "GND"
     },
@@ -2271,14 +2271,14 @@
       "id": "DS2",
       "tipo": "display",
       "pines": [
-        "c52@3"
+        "c50@3"
       ]
     },
     {
       "id": "L261",
       "tipo": "etiqueta",
       "pines": [
-        "d55@3"
+        "d53@3"
       ],
       "nombre": "UNI_A"
     },
@@ -2286,7 +2286,7 @@
       "id": "L262",
       "tipo": "etiqueta",
       "pines": [
-        "d56@3"
+        "d54@3"
       ],
       "nombre": "UNI_B"
     },
@@ -2294,7 +2294,7 @@
       "id": "L263",
       "tipo": "etiqueta",
       "pines": [
-        "h55@3"
+        "h53@3"
       ],
       "nombre": "UNI_C"
     },
@@ -2302,7 +2302,7 @@
       "id": "L264",
       "tipo": "etiqueta",
       "pines": [
-        "h53@3"
+        "h51@3"
       ],
       "nombre": "UNI_D"
     },
@@ -2310,7 +2310,7 @@
       "id": "L265",
       "tipo": "etiqueta",
       "pines": [
-        "h52@3"
+        "h50@3"
       ],
       "nombre": "UNI_E"
     },
@@ -2318,7 +2318,7 @@
       "id": "L266",
       "tipo": "etiqueta",
       "pines": [
-        "d53@3"
+        "d51@3"
       ],
       "nombre": "UNI_F"
     },
@@ -2326,7 +2326,7 @@
       "id": "L267",
       "tipo": "etiqueta",
       "pines": [
-        "d52@3"
+        "d50@3"
       ],
       "nombre": "UNI_G"
     },
@@ -2334,7 +2334,7 @@
       "id": "L268",
       "tipo": "etiqueta",
       "pines": [
-        "d54@3"
+        "d52@3"
       ],
       "nombre": "GND"
     },
@@ -2342,7 +2342,7 @@
       "id": "L269",
       "tipo": "etiqueta",
       "pines": [
-        "h54@3"
+        "h52@3"
       ],
       "nombre": "GND"
     },
@@ -2363,19 +2363,30 @@
       "nombre": "GND"
     },
     {
-      "id": "S1",
-      "tipo": "interruptor",
+      "id": "SW1",
+      "tipo": "dip",
       "pines": [
-        "j1",
-        "j3"
+        "e1",
+        "e2",
+        "e3",
+        "e4",
+        "f1",
+        "f2",
+        "f3",
+        "f4"
       ],
-      "cerrado": false
+      "posiciones": [
+        false,
+        false,
+        false,
+        false
+      ]
     },
     {
       "id": "L272",
       "tipo": "etiqueta",
       "pines": [
-        "i1"
+        "d1"
       ],
       "nombre": "5V"
     },
@@ -2383,12 +2394,62 @@
       "id": "L273",
       "tipo": "etiqueta",
       "pines": [
-        "i3"
+        "g1"
       ],
       "nombre": "AD"
     },
     {
       "id": "R1",
+      "tipo": "resistencia",
+      "pines": [
+        "h1",
+        "b-1@1"
+      ],
+      "valor": 10000.0
+    },
+    {
+      "id": "L274",
+      "tipo": "etiqueta",
+      "pines": [
+        "d2"
+      ],
+      "nombre": "5V"
+    },
+    {
+      "id": "L275",
+      "tipo": "etiqueta",
+      "pines": [
+        "g2"
+      ],
+      "nombre": "AU3"
+    },
+    {
+      "id": "R2",
+      "tipo": "resistencia",
+      "pines": [
+        "h2",
+        "b-2@1"
+      ],
+      "valor": 10000.0
+    },
+    {
+      "id": "L276",
+      "tipo": "etiqueta",
+      "pines": [
+        "d3"
+      ],
+      "nombre": "5V"
+    },
+    {
+      "id": "L277",
+      "tipo": "etiqueta",
+      "pines": [
+        "g3"
+      ],
+      "nombre": "AU2"
+    },
+    {
+      "id": "R3",
       "tipo": "resistencia",
       "pines": [
         "h3",
@@ -2397,32 +2458,68 @@
       "valor": 10000.0
     },
     {
-      "id": "S2",
-      "tipo": "interruptor",
-      "pines": [
-        "j4",
-        "j6"
-      ],
-      "cerrado": false
-    },
-    {
-      "id": "L274",
+      "id": "L278",
       "tipo": "etiqueta",
       "pines": [
-        "i4"
+        "d4"
       ],
       "nombre": "5V"
     },
     {
-      "id": "L275",
+      "id": "L279",
       "tipo": "etiqueta",
       "pines": [
-        "i6"
+        "g4"
       ],
-      "nombre": "AU3"
+      "nombre": "AU1"
     },
     {
-      "id": "R2",
+      "id": "R4",
+      "tipo": "resistencia",
+      "pines": [
+        "h4",
+        "b-4@1"
+      ],
+      "valor": 10000.0
+    },
+    {
+      "id": "SW2",
+      "tipo": "dip",
+      "pines": [
+        "e6",
+        "e7",
+        "e8",
+        "e9",
+        "f6",
+        "f7",
+        "f8",
+        "f9"
+      ],
+      "posiciones": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "L280",
+      "tipo": "etiqueta",
+      "pines": [
+        "d6"
+      ],
+      "nombre": "5V"
+    },
+    {
+      "id": "L281",
+      "tipo": "etiqueta",
+      "pines": [
+        "g6"
+      ],
+      "nombre": "AU0"
+    },
+    {
+      "id": "R5",
       "tipo": "resistencia",
       "pines": [
         "h6",
@@ -2431,32 +2528,73 @@
       "valor": 10000.0
     },
     {
-      "id": "S3",
-      "tipo": "interruptor",
-      "pines": [
-        "j7",
-        "j9"
-      ],
-      "cerrado": false
-    },
-    {
-      "id": "L276",
+      "id": "L282",
       "tipo": "etiqueta",
       "pines": [
-        "i7"
+        "d7"
       ],
       "nombre": "5V"
     },
     {
-      "id": "L277",
+      "id": "L283",
       "tipo": "etiqueta",
       "pines": [
-        "i9"
+        "g7"
       ],
-      "nombre": "AU2"
+      "nombre": "BD"
     },
     {
-      "id": "R3",
+      "id": "R6",
+      "tipo": "resistencia",
+      "pines": [
+        "h7",
+        "b-7@1"
+      ],
+      "valor": 10000.0
+    },
+    {
+      "id": "L284",
+      "tipo": "etiqueta",
+      "pines": [
+        "d8"
+      ],
+      "nombre": "5V"
+    },
+    {
+      "id": "L285",
+      "tipo": "etiqueta",
+      "pines": [
+        "g8"
+      ],
+      "nombre": "BU3"
+    },
+    {
+      "id": "R7",
+      "tipo": "resistencia",
+      "pines": [
+        "h8",
+        "b-8@1"
+      ],
+      "valor": 10000.0
+    },
+    {
+      "id": "L286",
+      "tipo": "etiqueta",
+      "pines": [
+        "d9"
+      ],
+      "nombre": "5V"
+    },
+    {
+      "id": "L287",
+      "tipo": "etiqueta",
+      "pines": [
+        "g9"
+      ],
+      "nombre": "BU2"
+    },
+    {
+      "id": "R8",
       "tipo": "resistencia",
       "pines": [
         "h9",
@@ -2465,32 +2603,68 @@
       "valor": 10000.0
     },
     {
-      "id": "S4",
-      "tipo": "interruptor",
+      "id": "SW3",
+      "tipo": "dip",
       "pines": [
-        "j10",
-        "j12"
+        "e11",
+        "e12",
+        "e13",
+        "e14",
+        "f11",
+        "f12",
+        "f13",
+        "f14"
       ],
-      "cerrado": false
+      "posiciones": [
+        false,
+        false,
+        false,
+        false
+      ]
     },
     {
-      "id": "L278",
+      "id": "L288",
       "tipo": "etiqueta",
       "pines": [
-        "i10"
+        "d11"
       ],
       "nombre": "5V"
     },
     {
-      "id": "L279",
+      "id": "L289",
       "tipo": "etiqueta",
       "pines": [
-        "i12"
+        "g11"
       ],
-      "nombre": "AU1"
+      "nombre": "BU1"
     },
     {
-      "id": "R4",
+      "id": "R9",
+      "tipo": "resistencia",
+      "pines": [
+        "h11",
+        "b-11@1"
+      ],
+      "valor": 10000.0
+    },
+    {
+      "id": "L290",
+      "tipo": "etiqueta",
+      "pines": [
+        "d12"
+      ],
+      "nombre": "5V"
+    },
+    {
+      "id": "L291",
+      "tipo": "etiqueta",
+      "pines": [
+        "g12"
+      ],
+      "nombre": "BU0"
+    },
+    {
+      "id": "R10",
       "tipo": "resistencia",
       "pines": [
         "h12",
@@ -2499,223 +2673,10 @@
       "valor": 10000.0
     },
     {
-      "id": "S5",
-      "tipo": "interruptor",
-      "pines": [
-        "j13",
-        "j15"
-      ],
-      "cerrado": false
-    },
-    {
-      "id": "L280",
-      "tipo": "etiqueta",
-      "pines": [
-        "i13"
-      ],
-      "nombre": "5V"
-    },
-    {
-      "id": "L281",
-      "tipo": "etiqueta",
-      "pines": [
-        "i15"
-      ],
-      "nombre": "AU0"
-    },
-    {
-      "id": "R5",
-      "tipo": "resistencia",
-      "pines": [
-        "h15",
-        "b-15@1"
-      ],
-      "valor": 10000.0
-    },
-    {
-      "id": "S6",
-      "tipo": "interruptor",
-      "pines": [
-        "j16",
-        "j18"
-      ],
-      "cerrado": false
-    },
-    {
-      "id": "L282",
-      "tipo": "etiqueta",
-      "pines": [
-        "i16"
-      ],
-      "nombre": "5V"
-    },
-    {
-      "id": "L283",
-      "tipo": "etiqueta",
-      "pines": [
-        "i18"
-      ],
-      "nombre": "BD"
-    },
-    {
-      "id": "R6",
-      "tipo": "resistencia",
-      "pines": [
-        "h18",
-        "b-18@1"
-      ],
-      "valor": 10000.0
-    },
-    {
-      "id": "S7",
-      "tipo": "interruptor",
-      "pines": [
-        "j19",
-        "j21"
-      ],
-      "cerrado": false
-    },
-    {
-      "id": "L284",
-      "tipo": "etiqueta",
-      "pines": [
-        "i19"
-      ],
-      "nombre": "5V"
-    },
-    {
-      "id": "L285",
-      "tipo": "etiqueta",
-      "pines": [
-        "i21"
-      ],
-      "nombre": "BU3"
-    },
-    {
-      "id": "R7",
-      "tipo": "resistencia",
-      "pines": [
-        "h21",
-        "b-21@1"
-      ],
-      "valor": 10000.0
-    },
-    {
-      "id": "S8",
-      "tipo": "interruptor",
-      "pines": [
-        "j22",
-        "j24"
-      ],
-      "cerrado": false
-    },
-    {
-      "id": "L286",
-      "tipo": "etiqueta",
-      "pines": [
-        "i22"
-      ],
-      "nombre": "5V"
-    },
-    {
-      "id": "L287",
-      "tipo": "etiqueta",
-      "pines": [
-        "i24"
-      ],
-      "nombre": "BU2"
-    },
-    {
-      "id": "R8",
-      "tipo": "resistencia",
-      "pines": [
-        "h24",
-        "b-24@1"
-      ],
-      "valor": 10000.0
-    },
-    {
-      "id": "S9",
-      "tipo": "interruptor",
-      "pines": [
-        "j25",
-        "j27"
-      ],
-      "cerrado": false
-    },
-    {
-      "id": "L288",
-      "tipo": "etiqueta",
-      "pines": [
-        "i25"
-      ],
-      "nombre": "5V"
-    },
-    {
-      "id": "L289",
-      "tipo": "etiqueta",
-      "pines": [
-        "i27"
-      ],
-      "nombre": "BU1"
-    },
-    {
-      "id": "R9",
-      "tipo": "resistencia",
-      "pines": [
-        "h27",
-        "b-27@1"
-      ],
-      "valor": 10000.0
-    },
-    {
-      "id": "S10",
-      "tipo": "interruptor",
-      "pines": [
-        "j28",
-        "j30"
-      ],
-      "cerrado": false
-    },
-    {
-      "id": "L290",
-      "tipo": "etiqueta",
-      "pines": [
-        "i28"
-      ],
-      "nombre": "5V"
-    },
-    {
-      "id": "L291",
-      "tipo": "etiqueta",
-      "pines": [
-        "i30"
-      ],
-      "nombre": "BU0"
-    },
-    {
-      "id": "R10",
-      "tipo": "resistencia",
-      "pines": [
-        "h30",
-        "b-30@1"
-      ],
-      "valor": 10000.0
-    },
-    {
-      "id": "S11",
-      "tipo": "interruptor",
-      "pines": [
-        "j31",
-        "j33"
-      ],
-      "cerrado": false
-    },
-    {
       "id": "L292",
       "tipo": "etiqueta",
       "pines": [
-        "i31"
+        "d13"
       ],
       "nombre": "5V"
     },
@@ -2723,7 +2684,7 @@
       "id": "L293",
       "tipo": "etiqueta",
       "pines": [
-        "i33"
+        "g13"
       ],
       "nombre": "S"
     },
@@ -2731,10 +2692,18 @@
       "id": "R11",
       "tipo": "resistencia",
       "pines": [
-        "h33",
-        "b-33@1"
+        "h13",
+        "b-13@1"
       ],
       "valor": 10000.0
+    },
+    {
+      "id": "L294",
+      "tipo": "etiqueta",
+      "pines": [
+        "d14"
+      ],
+      "nombre": "5V"
     }
   ]
 }

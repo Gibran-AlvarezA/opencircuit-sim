@@ -314,6 +314,7 @@ enum Drag {
 
 enum Act {
     Toggle(String),
+    TogglePos(String, usize),
     Select(String),
     Deselect,
     Delete(String),
@@ -484,6 +485,7 @@ fn layer(t: Tipo) -> u8 {
         Tipo::Resistencia => 2,
         Tipo::Led => 3,
         Tipo::Interruptor => 4,
+        Tipo::Dip => 4,
         Tipo::Cable => 5,
         Tipo::Etiqueta => 6,
         Tipo::Fuente => 7,
@@ -594,12 +596,16 @@ impl App {
             .iter()
             .filter(|c| c.tipo == Tipo::Chip)
             .count();
-        let switches = self
+        let switches: usize = self
             .circ
             .componentes
             .iter()
-            .filter(|c| c.tipo == Tipo::Interruptor)
-            .count();
+            .map(|c| match c.tipo {
+                Tipo::Interruptor => 1,
+                Tipo::Dip => 4,
+                _ => 0,
+            })
+            .sum();
         // La tabla de 32 casos con 12 chips tarda; en circuitos grandes se calcula a petición.
         self.tabla = if chips <= 4 && switches <= 4 {
             sim::tabla(&self.circ)
@@ -810,7 +816,7 @@ impl App {
                         .collect()
                 })
                 .unwrap_or_default();
-            items.sort_by(|a, b| (!a.2, a.1.to_lowercase()).cmp(&(!b.2, b.1.to_lowercase())));
+            items.sort_by_key(|a| (!a.2, a.1.to_lowercase()));
             egui::ScrollArea::vertical()
                 .max_height(300.0)
                 .show(ui, |ui| {
@@ -1114,10 +1120,8 @@ impl App {
         }
     }
 
-    /// Centra la vista en las piezas indicadas usando sus orificios (coordenadas de pantalla).
-    fn centrar_ids(&mut self, ids: &[String]) {
-        let Some(rect) = self.ultimo_rect else { return };
-        let v = self.view_for(rect);
+    /// Caja en pantalla de los orificios de esas piezas.
+    fn caja_ids(&self, ids: &[String], v: &draw::View) -> Option<(egui::Pos2, egui::Pos2)> {
         let mut min = egui::pos2(f32::MAX, f32::MAX);
         let mut max = egui::pos2(f32::MIN, f32::MIN);
         for id in ids {
@@ -1133,20 +1137,36 @@ impl App {
                 max.y = max.y.max(p.y);
             }
         }
-        if min.x == f32::MAX {
+        (min.x != f32::MAX).then_some((min, max))
+    }
+
+    fn centrar_ids(&mut self, ids: &[String]) {
+        let Some(rect) = self.ultimo_rect else { return };
+        let v = self.view_for(rect);
+        let Some((min, max)) = self.caja_ids(ids, &v) else {
             return;
-        }
+        };
         let centro = egui::pos2((min.x + max.x) / 2.0, (min.y + max.y) / 2.0);
         self.pan += rect.center() - centro;
     }
 
-    /// Centra la vista en las piezas del paso actual, sin tocar el zoom.
+    /// Encaja la vista en las piezas del paso: zoom y centrado.
     fn centrar_paso(&mut self) {
+        let Some(rect) = self.ultimo_rect else { return };
         let ids = self
             .pasos
             .get(self.paso)
             .map(|p| p.ids.clone())
             .unwrap_or_default();
+        let v = self.view_for(rect);
+        let Some((min, max)) = self.caja_ids(&ids, &v) else {
+            return;
+        };
+        let w = (max.x - min.x).max(24.0);
+        let h = (max.y - min.y).max(24.0);
+        let k = (rect.width() * 0.8 / w).min(rect.height() * 0.8 / h);
+        // Tope: con más de ~2× se pierde el contexto de la placa y no se sabe dónde va la pieza.
+        self.zoom = (self.zoom * k).clamp(1.0, 2.2);
         self.centrar_ids(&ids);
     }
 
@@ -1339,6 +1359,33 @@ impl App {
         });
     }
 
+    /// Cambia una posición (0..3) de un bloque DIP.
+    fn toggle_pos(&mut self, id: &str, k: usize) {
+        let id = id.to_string();
+        self.modify(|c| {
+            if let Some(x) = c.componentes.iter_mut().find(|x| x.id == id) {
+                if let Some(p) = x.posiciones.get_mut(k) {
+                    *p = !*p;
+                }
+            }
+        });
+    }
+
+    /// Posición del bloque DIP más cercana a un clic.
+    fn pos_en_dip(&self, v: &draw::View, id: &str, p: egui::Pos2) -> usize {
+        let Some(c) = self.circ.find(id) else {
+            return 0;
+        };
+        let Ok(hs) = c.holes() else { return 0 };
+        (0..4)
+            .min_by(|&a, &b| {
+                (v.h(hs[a]).x - p.x)
+                    .abs()
+                    .total_cmp(&(v.h(hs[b]).x - p.x).abs())
+            })
+            .unwrap_or(0)
+    }
+
     fn delete(&mut self, id: &str) {
         let id = id.to_string();
         self.modify(|c| c.componentes.retain(|x| x.id != id));
@@ -1378,7 +1425,7 @@ impl App {
             Tipo::Chip => c.modelo = Some(self.chip_model.clone()),
             Tipo::Etiqueta => c.nombre = Some(self.label_name.trim().to_string()),
             Tipo::Potenciometro => c.valor = Some(10_000.0),
-            Tipo::Display | Tipo::Interruptor | Tipo::Pulsador => {}
+            Tipo::Display | Tipo::Interruptor | Tipo::Dip | Tipo::Pulsador => {}
         }
         if t == Tipo::Etiqueta {
             if c.red().is_empty() {
@@ -1431,6 +1478,20 @@ impl App {
             let max = self.circ.columnas - (pines as i32 / 2 - 1);
             let col = col.min(max);
             c.pines = vec![Hole::Main { board, row: 5, col }.name()];
+            self.try_add(c);
+            return;
+        }
+        if t == Tipo::Dip {
+            let (board, col) = match h {
+                Hole::Main { board, col, .. } => (board, col),
+                _ => {
+                    self.status =
+                        "El bloque DIP cruza el canal central: haz clic en la fila e o f.".into();
+                    return;
+                }
+            };
+            let col = col.clamp(1, self.circ.columnas - 3);
+            c.pines = dip_holes(board, col).iter().map(|h| h.name()).collect();
             self.try_add(c);
             return;
         }
@@ -1488,14 +1549,22 @@ impl App {
             Act::Delete(id) => self.delete(&id),
             Act::Cancel => self.pending = None,
             Act::Place(t, h) => self.place(t, h),
+            Act::TogglePos(id, k) => {
+                // Tocar una palanca también deja el bloque seleccionado (panel y borrar).
+                self.sel.clear();
+                self.sel.insert(id.clone());
+                self.selected = Some(id.clone());
+                self.toggle_pos(&id, k);
+            }
         }
     }
 
     fn hint(&self) -> String {
         match (self.tool, self.pending) {
-            (Tool::Select, _) => "Clic en una pieza para ver sus datos; clic en un interruptor para abrirlo o cerrarlo; clic derecho para quitarla.".into(),
+            (Tool::Select, _) => "Clic en una pieza para ver sus datos; en un bloque DIP, clic sobre cada palanca para ponerla en ON u OFF; clic derecho para quitarla.".into(),
             (Tool::Delete, _) => "Haz clic sobre la pieza que quieras quitar.".into(),
             (Tool::Place(Tipo::Chip), _) => "Haz clic en la columna donde irá el pin 1 (fila e o f). La muesca queda a la izquierda.".into(),
+            (Tool::Place(Tipo::Dip), _) => "Haz clic sobre el canal central (fila e o f): el bloque ocupa 4 columnas y une la fila e con la f.".into(),
             (Tool::Place(Tipo::Display), _) => "Haz clic en el orificio del terminal a; los 8 terminales se colocan en la misma fila hacia la derecha.".into(),
             (Tool::Place(Tipo::Etiqueta), _) => "Haz clic en el orificio donde va la etiqueta. Se conecta con las etiquetas del mismo nombre.".into(),
             (Tool::Place(Tipo::Fuente), None) => "Clic en el orificio para el + (normalmente el riel rojo).".into(),
@@ -1827,6 +1896,7 @@ impl App {
                         || self.sel.contains(&c.id)),
                 current: current.contains(&c.id),
                 focus: focused,
+                assembly,
                 t,
             };
             draw::comp(
@@ -1846,6 +1916,13 @@ impl App {
             painter.rect_filled(rect, 0.0, Color32::from_black_alpha(135));
             for (c, hs) in items.iter().filter(|(c, _)| en_foco(c)) {
                 draw_item(c, hs, true);
+            }
+        }
+        // En armado, lo ya colocado se atenúa y el paso actual queda destacado.
+        if assembly && self.paso > 0 && !current.is_empty() {
+            painter.rect_filled(rect, 0.0, Color32::from_black_alpha(110));
+            for (c, hs) in items.iter().filter(|(c, _)| current.contains(&c.id)) {
+                draw_item(c, hs, false);
             }
         }
         if let Some(f) = &focus {
@@ -1998,7 +2075,14 @@ impl App {
                 Tool::Select if ui.input(|i| i.modifiers.shift || i.modifiers.command) => {
                     under.clone().map(Act::Toggle)
                 }
-                Tool::Select => Some(under.clone().map(Act::Select).unwrap_or(Act::Deselect)),
+                Tool::Select => match under.clone() {
+                    Some(id) if self.circ.find(&id).is_some_and(|c| c.tipo == Tipo::Dip) => {
+                        let p = resp.interact_pointer_pos().unwrap_or_default();
+                        Some(Act::TogglePos(id.clone(), self.pos_en_dip(&view, &id, p)))
+                    }
+                    Some(id) => Some(Act::Select(id)),
+                    None => Some(Act::Deselect),
+                },
                 Tool::Delete => under.clone().map(Act::Delete),
                 Tool::Place(tp) => hh.map(|h| Act::Place(tp, h)),
             };
@@ -2226,9 +2310,9 @@ impl App {
             });
         self.tool_btn(
             ui,
-            Tool::Place(Tipo::Interruptor),
-            "Interruptor",
-            "Abre o cierra el paso de corriente",
+            Tool::Place(Tipo::Dip),
+            "Bloque DIP (4 interruptores)",
+            "Interruptor rojo que cruza el canal: 4 patas en la fila e y 4 en la f. Clic en cada palanca para ON/OFF",
         );
         self.tool_btn(
             ui,
@@ -2921,6 +3005,20 @@ impl App {
                 Tipo::Interruptor => {
                     ui.checkbox(&mut n.cerrado, "Cerrado (deja pasar la corriente)");
                 }
+                Tipo::Dip => {
+                    for k in 0..4 {
+                        let mut on = c.posiciones[k];
+                        ui.checkbox(&mut on, format!("Posición {} en ON", k + 1));
+                        n.posiciones[k] = on;
+                    }
+                    ui.label(
+                        RichText::new(
+                            "Cada posición en ON une la fila e con la fila f de esa columna.",
+                        )
+                        .small()
+                        .color(MUTED),
+                    );
+                }
                 Tipo::Chip => {
                     let mut m = c.modelo.clone().unwrap_or_default();
                     egui::ComboBox::from_id_salt("selchip")
@@ -3100,6 +3198,30 @@ impl App {
                 }
             }
         }
+        let dips: Vec<(String, [bool; 4])> = self
+            .circ
+            .componentes
+            .iter()
+            .filter(|c| c.tipo == Tipo::Dip)
+            .map(|c| (c.id.clone(), c.posiciones))
+            .collect();
+        if !dips.is_empty() {
+            section(ui, "Bloques DIP");
+            for (id, pos) in dips {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(&id).small());
+                    for (k, on) in pos.iter().enumerate() {
+                        if ui
+                            .selectable_label(*on, RichText::new((k + 1).to_string()).small())
+                            .on_hover_text(if *on { "ON: une e con f" } else { "OFF" })
+                            .clicked()
+                        {
+                            self.toggle_pos(&id, k);
+                        }
+                    }
+                });
+            }
+        }
         if !self.sim.chips.is_empty() {
             section(ui, "Chips");
             let powered = self.sim.chips.iter().filter(|c| c.powered).count();
@@ -3146,7 +3268,7 @@ impl App {
             .circ
             .componentes
             .iter()
-            .any(|c| c.tipo == Tipo::Interruptor);
+            .any(|c| matches!(c.tipo, Tipo::Interruptor | Tipo::Dip));
         if self.tabla.is_none() && tiene_switches {
             section(ui, "Tabla de verdad");
             ui.label(
@@ -3215,7 +3337,16 @@ impl App {
                 );
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     let mut go = None;
+                    let mut bloque = String::new();
                     for (i, p) in self.pasos.iter().enumerate() {
+                        let g = instr::grupo(&self.circ, i, p);
+                        if g != bloque {
+                            if !bloque.is_empty() {
+                                ui.add_space(8.0);
+                            }
+                            ui.label(RichText::new(&g).small().strong().color(MUTED));
+                            bloque = g;
+                        }
                         let txt = RichText::new(format!("{}. {}", i + 1, p.titulo));
                         let txt = if i < self.paso {
                             txt.color(Color32::from_rgb(120, 190, 130))
@@ -3268,8 +3399,13 @@ impl App {
                         Err(e) => format!("No pude guardar los materiales: {e}"),
                     };
                 }
+                let bloque = self
+                    .pasos
+                    .get(self.paso)
+                    .map(|p| instr::grupo(&self.circ, self.paso, p))
+                    .unwrap_or_default();
                 ui.label(
-                    RichText::new(format!("Paso {} de {}", self.paso + 1, n))
+                    RichText::new(format!("{bloque} · Paso {} de {}", self.paso + 1, n))
                         .color(Color32::from_rgb(140, 200, 255)),
                 );
                 ui.add(egui::ProgressBar::new(

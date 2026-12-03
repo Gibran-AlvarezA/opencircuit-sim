@@ -10,6 +10,21 @@ pub struct Paso {
     pub ids: Vec<String>,
 }
 
+/// Bloque del paso, para agrupar la lista: preparación, una placa o comprobaciones.
+pub fn grupo(c: &Circuito, i: usize, p: &Paso) -> String {
+    if i < 2 {
+        return "Preparación".into();
+    }
+    for id in &p.ids {
+        let Some(x) = c.find(id) else { continue };
+        let Ok(hs) = x.holes() else { continue };
+        if let Some(h) = hs.first() {
+            return format!("Placa {}", h.board());
+        }
+    }
+    "Comprobaciones".into()
+}
+
 const BANDA: [&str; 10] = [
     "negro", "marrón", "rojo", "naranja", "amarillo", "verde", "azul", "violeta", "gris", "blanco",
 ];
@@ -163,6 +178,12 @@ pub fn instrucciones(c: &Circuito, sim: &Sim, tabla: Option<&Tabla>) -> Vec<Paso
             &x.id,
         );
     }
+    for (x, _) in de(Tipo::Dip) {
+        add(
+            "bloque DIP rojo de 4 interruptores (8 patas, paso 2,54 mm)".into(),
+            &x.id,
+        );
+    }
     for (x, _) in de(Tipo::Display) {
         let m = if x.pines.len() != 8 {
             "display de 7 segmentos de 1.2 pulgadas de cátodo común (10 pines: g, f, común, a, b arriba; e, d, común, c, dp abajo)"
@@ -221,7 +242,6 @@ pub fn instrucciones(c: &Circuito, sim: &Sim, tabla: Option<&Tabla>) -> Vec<Paso
     for (x, h) in de(Tipo::Chip) {
         let m = x.modelo.clone().unwrap_or_default();
         let Some(info) = chip_info(&m) else { continue };
-        let col = h[0].col();
         let board = h[0].board();
         let placa = if c.tableros > 1 {
             format!(" en la placa {board}")
@@ -231,19 +251,24 @@ pub fn instrucciones(c: &Circuito, sim: &Sim, tabla: Option<&Tabla>) -> Vec<Paso
         pasos.push(Paso {
             titulo: format!("Coloca el chip {} ({}){}", x.id, m, placa),
             texto: vec![
-                format!("Toma el chip {m}: tiene {}.", info.nombre),
-                "Busca la muesca (media luna) o el puntito en un extremo: marca el lado del pin 1.".into(),
-                "Orienta el chip con la muesca hacia la IZQUIERDA (hacia la columna 1).".into(),
-                format!("Colócalo encima del canal central{}: las {} patas de abajo (pines 1 a {}) van en la fila f, columnas {} a {}; las {} de arriba (pines {} a {}) en la fila e, columnas {} a {}.", placa, info.pines / 2, info.pines / 2, col, col + info.pines as i32 / 2 - 1, info.pines / 2, info.pines, info.pines / 2 + 1, col, col + info.pines as i32 / 2 - 1),
-                format!("Comprueba: el pin 1 queda en {} y el pin {} en {}.", h[0].name(), info.pines, h[info.pines as usize - 1].name()),
-                "Alinea todas las patas antes de empujar y presiona de forma pareja con los dos pulgares hasta que entre del todo. Si las patas están muy abiertas, apóyalas de lado sobre la mesa y dóblalas un poco hacia dentro.".into(),
-                format!("Patillaje: pin {} = VCC (+), pin {} = GND (-); {}.", info.vcc, info.gnd, info.pinout()),
+                format!(
+                    "Coloca el chip {m} con la muesca hacia la IZQUIERDA{placa}: pin 1 en {} y pin {} en {}.",
+                    h[0].name(),
+                    info.pines,
+                    h[info.pines as usize - 1].name()
+                ),
+                format!(
+                    "Revisa que el pin {} (VCC) vaya al +5 V y el pin {} (GND) a tierra.",
+                    info.vcc, info.gnd
+                ),
+                "Alinea todas las patas antes de empujar y presiona parejo con los dos pulgares.".into(),
                 if matches!(info.func, ChipFunc::Gates(Gate::Not)) {
-                    "Ojo con el 7404: las compuertas 4, 5 y 6 tienen la SALIDA en los pines 8, 10 y 12 (la entrada está en 9, 11 y 13). En las compuertas 1 a 3 la entrada es el pin impar y la salida el par. Guíate por los números impresos."
+                    "Ojo con el SN74LS04: en las compuertas 4, 5 y 6 la salida está en 8, 10 y 12. Guíate por los números impresos."
                 } else {
-                    "Los números impresos marcan el pin 1 en la esquina de la muesca; los pares entrada-salida son los del patillaje."
-                }.into(),
-                "Estos chips son sensibles a la electricidad estática: toca algo metálico antes de manipularlos.".into(),
+                    "Los números impresos marcan el pin 1 en la esquina de la muesca."
+                }
+                .into(),
+                "Toca algo metálico antes de manipularlo: estos chips son sensibles a la estática.".into(),
             ],
             ids: vec![x.id.clone()],
         });
@@ -373,6 +398,69 @@ pub fn instrucciones(c: &Circuito, sim: &Sim, tabla: Option<&Tabla>) -> Vec<Paso
         });
     }
 
+    for (x, h) in de(Tipo::Dip) {
+        let est: Vec<String> = (0..4)
+            .map(|k| format!("{} {}", k + 1, if x.posiciones[k] { "ON" } else { "OFF" }))
+            .collect();
+        pasos.push(Paso {
+            titulo: format!("Coloca el bloque DIP {}", x.id),
+            texto: vec![
+                format!(
+                    "Toma el bloque DIP {} (rojo, 4 palancas). Es el que cruza el canal central de la protoboard.",
+                    x.id
+                ),
+                "La cara con «ON» y «DIP» impresos va hacia arriba, del lado de la fila e.".into(),
+                format!(
+                    "Inserta sus 4 patas de un lado en {} y {} (las de la fila e).",
+                    donde(h[0]),
+                    donde(h[3])
+                ),
+                format!(
+                    "Sus 4 patas del otro lado entran en {} y {} (fila f, mismas columnas).",
+                    donde(h[4]),
+                    donde(h[7])
+                ),
+                "No hace falta doblar nada: las patas caen solas en los orificios.".into(),
+                {
+                    // Red de cada posición: la etiqueta de la misma columna, mitad inferior.
+                    let mut nombres = Vec::new();
+                    for (k, hk) in h.iter().enumerate().take(4) {
+                        let Hole::Main { board, col, .. } = *hk else {
+                            continue;
+                        };
+                        let net = c.componentes.iter().find_map(|e| {
+                            if e.tipo != Tipo::Etiqueta {
+                                return None;
+                            }
+                            let hh = e.holes().ok()?.first().copied()?;
+                            match hh {
+                                Hole::Main { board: b, row, col: cc }
+                                    if b == board && cc == col && row >= 5 =>
+                                {
+                                    Some(e.red())
+                                }
+                                _ => None,
+                            }
+                        });
+                        if let Some(n) = net {
+                            nombres.push(format!("posición {} = {n}", k + 1));
+                        }
+                    }
+                    if nombres.is_empty() {
+                        String::new()
+                    } else {
+                        format!("Cada posición controla una señal: {}.", nombres.join(", "))
+                    }
+                },
+                format!("Déjalo como en el simulador: {}.", est.join(", ")),
+                "Cada palanca en ON une el orificio e con el f de su columna; en OFF los deja separados.".into(),
+            ]
+            .into_iter()
+            .filter(|t| !t.is_empty())
+            .collect(),
+            ids: vec![x.id.clone()],
+        });
+    }
     // 9. Etiquetas de red (una por nombre, con todos sus puntos)
     let mut grupos: BTreeMap<String, Vec<(&Comp, Hole)>> = BTreeMap::new();
     for (x, h) in de(Tipo::Etiqueta) {
@@ -398,8 +486,11 @@ pub fn instrucciones(c: &Circuito, sim: &Sim, tabla: Option<&Tabla>) -> Vec<Paso
         pasos.push(cable(x, h, "Cable de señal"));
     }
 
-    // 11. Aviso de corriente del display en físico
-    if de(Tipo::Display).next().is_some() {
+    // 11. Aviso de corriente del display en físico, solo si los segmentos
+    // cuelgan directo de compuertas sin decodificador.
+    let tiene_decoder =
+        de(Tipo::Chip).any(|(x, _)| x.modelo.as_deref().is_some_and(|m| m.contains("48")));
+    if de(Tipo::Display).next().is_some() && !tiene_decoder {
         pasos.push(Paso {
             titulo: "Si lo armas en físico: la corriente del display".into(),
             texto: vec![

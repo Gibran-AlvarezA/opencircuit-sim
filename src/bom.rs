@@ -23,6 +23,7 @@ pub fn lineas(c: &Circuito) -> Vec<Line> {
             Tipo::Resistencia => ("Resistencias", fmt_ohm(x.ohmios())),
             Tipo::Led => ("LEDs", x.color_or("rojo")),
             Tipo::Interruptor => ("Interruptores", "Interruptor".into()),
+            Tipo::Dip => ("Interruptores", "Bloque DIP de 4".into()),
             Tipo::Potenciometro => ("Potenciómetros", fmt_ohm(x.ohmios())),
             Tipo::Capacitor => ("Capacitores", fmt_faradios(x.microfaradios())),
             Tipo::Pulsador => ("Pulsadores", "Pulsador momentáneo".into()),

@@ -68,7 +68,7 @@ fn tools() -> Vec<Value> {
             "tipo": {
                 "type": "string",
                 "enum": [
-                    "fuente", "resistencia", "led", "chip", "interruptor",
+                    "fuente", "resistencia", "led", "chip", "interruptor", "dip",
                     "potenciometro", "pulsador", "cable", "display", "etiqueta"
                 ]
             },
@@ -83,6 +83,12 @@ fn tools() -> Vec<Value> {
             "modelo": {"type": "string"},
             "nombre": {"type": "string"},
             "cerrado": {"type": "boolean"},
+            "posiciones": {
+                "type": "array",
+                "items": {"type": "boolean"},
+                "minItems": 4,
+                "maxItems": 4
+            },
             "presionado": {"type": "boolean"},
             "puntos": {
                 "type": "array",
@@ -103,7 +109,7 @@ fn tools() -> Vec<Value> {
         tool("definir_circuito", "Reemplaza el circuito entero. Se valida antes de guardar.", json!({"circuito": {"type":"object","description":"{nombre, componentes:[...]} según ver_guia"}}), &["circuito"]),
         tool("agregar_componente", "Añade un componente (si no tiene id se le asigna uno). Rechaza orificios ocupados o inexistentes.", json!({"componente": comp}), &["componente"]),
         tool("eliminar_componente", "Quita un componente por su id.", json!({"id":{"type":"string"}}), &["id"]),
-        tool("cambiar_interruptor", "Abre o cierra un interruptor.", json!({"id":{"type":"string"},"cerrado":{"type":"boolean"}}), &["id","cerrado"]),
+        tool("cambiar_interruptor", "Abre o cierra un interruptor suelto, o una posición (1 a 4) de un bloque DIP.", json!({"id":{"type":"string"},"cerrado":{"type":"boolean"},"posicion":{"type":"integer","minimum":1,"maximum":4}}), &["id","cerrado"]),
         tool("simular", "Simula el circuito: estado de LEDs (mA), salidas de los chips, errores, advertencias y tabla de verdad de los interruptores.", json!({}), &[]),
         tool("instrucciones_armado", "Instrucciones paso a paso para armar el circuito físicamente (Markdown).", json!({}), &[]),
         tool("cargar_ejemplo", "Carga un circuito de ejemplo: 1 = LED con resistencia, 2 = compuerta AND, 3 = inversor NOT.", json!({"numero":{"type":"integer","minimum":1,"maximum":3}}), &["numero"]),
@@ -208,13 +214,24 @@ pub fn call(name: &str, a: &Value, file: &Path) -> Result<String, String> {
             let cerrado = a["cerrado"]
                 .as_bool()
                 .ok_or("Falta 'cerrado' (true/false)")?;
+            let pos = a["posicion"].as_u64();
             let mut c = load(file)?;
             let s = c
                 .componentes
                 .iter_mut()
-                .find(|x| x.id == id && x.tipo == Tipo::Interruptor)
+                .find(|x| x.id == id && matches!(x.tipo, Tipo::Interruptor | Tipo::Dip))
                 .ok_or(format!("No hay un interruptor con id {id}"))?;
-            s.cerrado = cerrado;
+            match (s.tipo, pos) {
+                (Tipo::Dip, Some(k)) if (1..=4).contains(&k) => {
+                    s.posiciones[k as usize - 1] = cerrado;
+                }
+                (Tipo::Dip, None) => {
+                    return Err(format!(
+                        "{id} es un bloque DIP: indica 'posicion' de 1 a 4 (o usa posiciones en agregar_componente)."
+                    ))
+                }
+                _ => s.cerrado = cerrado,
+            }
             guardar(file, &c)?;
             Ok(format!(
                 "{id} ahora está {}.\n\n{}",
@@ -291,6 +308,7 @@ mod tests {
             "led",
             "chip",
             "interruptor",
+            "dip",
             "potenciometro",
             "pulsador",
             "cable",

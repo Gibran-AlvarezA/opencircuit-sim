@@ -13,7 +13,7 @@
 ## Características
 
 - Protoboard de 1 a 3 placas, 30 o 60 columnas, con rieles de alimentación.
-- Fuente de 5 V, resistencias, LEDs, interruptores, potenciómetro, pulsador momentáneo, display de 7 segmentos, cables y etiquetas de red.
+- Fuente de 5 V, resistencias, LEDs, bloques DIP de 4 interruptores (unen la fila e con la f), potenciómetro, pulsador momentáneo, display de 7 segmentos, cables y etiquetas de red.
 - Chips DIP-14: 74HC08, 74HC32, 74HC86, 74HC00, 74HC02 y 74HC04 (alias 7408/7432/7486/7400/7402/7404).
 - Chips DIP-16: 74138, 74283, 7483, 7448, 74151, 74157 y 7485.
 - Simulación nodal: voltajes, corriente de LEDs, display y tabla de verdad; el potenciómetro y el pulsador usan el mismo solver.

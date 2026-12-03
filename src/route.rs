@@ -108,7 +108,7 @@ pub fn ordenar_con(c: &mut Circuito, ids: &[String], sep: f32) -> usize {
         match x.tipo {
             Tipo::Chip => g.mark((mx0 - 0.6, my0 - 1.15), (mx1 + 0.6, my1 + 1.15), block),
             Tipo::Display => g.mark((mx0 - 0.9, my0 - 2.9), (mx1 + 0.9, my1 - 0.3), block),
-            Tipo::Resistencia | Tipo::Interruptor => {
+            Tipo::Resistencia | Tipo::Interruptor | Tipo::Dip => {
                 g.mark((mx0 - 0.45, my0 - 0.45), (mx1 + 0.45, my1 + 0.45), block)
             }
             Tipo::Led => g.mark((mx0 - 0.45, my0 - 1.2), (mx1 + 0.45, my1 + 0.45), block),

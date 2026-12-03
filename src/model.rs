@@ -730,6 +730,18 @@ pub fn chip_pin_hole(board: u8, col: i32, pin: u8, pines: u8) -> Hole {
     }
 }
 
+/// Orificios de un bloque DIP de 4 posiciones: las 4 patas de la fila e (arriba)
+/// y las 4 de la fila f (abajo), en las mismas columnas.
+pub fn dip_holes(board: u8, col: i32) -> Vec<Hole> {
+    (0..8)
+        .map(|k| Hole::Main {
+            board,
+            row: if k < 4 { 4 } else { 5 },
+            col: col + (k % 4),
+        })
+        .collect()
+}
+
 /// Orificios del display de 1.2" (10 pines) a partir del pin g (arriba a la izquierda).
 /// Orden lógico del vector: a, b, c, d, e, f, g, común 1, común 2, dp.
 /// Fila de arriba: g f común a b. Fila de abajo (4 filas más abajo): e d común c dp.
@@ -765,6 +777,9 @@ pub enum Tipo {
     Chip,
     #[serde(alias = "switch")]
     Interruptor,
+    /// Bloque DIP de 4 interruptores que cruza el canal central (fila e <-> fila f).
+    #[serde(alias = "dip", alias = "bloque", alias = "dipswitch")]
+    Dip,
     #[serde(alias = "pot")]
     Potenciometro,
     #[serde(alias = "condensador", alias = "cap")]
@@ -792,6 +807,7 @@ impl Tipo {
             Tipo::Led => "D",
             Tipo::Chip => "U",
             Tipo::Interruptor => "S",
+            Tipo::Dip => "SW",
             Tipo::Potenciometro => "P",
             Tipo::Capacitor => "C",
             Tipo::Pulsador => "B",
@@ -807,6 +823,7 @@ impl Tipo {
             Tipo::Led => "LED",
             Tipo::Chip => "Chip lógico",
             Tipo::Interruptor => "Interruptor",
+            Tipo::Dip => "Bloque DIP de 4 interruptores",
             Tipo::Potenciometro => "Potenciómetro",
             Tipo::Capacitor => "Capacitor",
             Tipo::Pulsador => "Pulsador momentáneo",
@@ -819,6 +836,10 @@ impl Tipo {
 
 fn is_false(b: &bool) -> bool {
     !*b
+}
+
+fn sin_posiciones(p: &[bool; 4]) -> bool {
+    p.iter().all(|x| !*x)
 }
 
 fn default_columnas() -> i32 {
@@ -850,6 +871,9 @@ pub struct Comp {
     pub nombre: Option<String>,
     #[serde(default, skip_serializing_if = "is_false")]
     pub cerrado: bool,
+    /// Bloque DIP: estado de sus 4 posiciones (true = ON, une fila e con fila f).
+    #[serde(default, skip_serializing_if = "sin_posiciones")]
+    pub posiciones: [bool; 4],
     /// Potenciómetro: posición del cursor, 0.0 a 1.0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub posicion: Option<f64>,
@@ -877,6 +901,7 @@ impl Comp {
             modelo: None,
             nombre: None,
             cerrado: false,
+            posiciones: [false; 4],
             posicion: None,
             presionado: false,
             puntos: Vec::new(),
@@ -928,6 +953,11 @@ impl Comp {
     }
     pub fn red(&self) -> String {
         self.nombre.clone().unwrap_or_default().trim().to_string()
+    }
+
+    /// Bloque DIP: posiciones cerradas. Cada una une la pata k (fila e) con la 4+k (fila f).
+    pub fn dip_cerradas(&self) -> Vec<usize> {
+        (0..4).filter(|&k| self.posiciones[k]).collect()
     }
 
     /// Orificios que ocupa, en orden de pines (chip: pines 1..14).
@@ -1015,11 +1045,11 @@ impl Comp {
             }
             return Ok(v);
         }
-        if matches!(self.tipo, Tipo::Potenciometro | Tipo::Pulsador) {
-            let n = if self.tipo == Tipo::Potenciometro {
-                3
-            } else {
-                2
+        if matches!(self.tipo, Tipo::Potenciometro | Tipo::Pulsador | Tipo::Dip) {
+            let n = match self.tipo {
+                Tipo::Potenciometro => 3,
+                Tipo::Dip => 8,
+                _ => 2,
             };
             if self.pines.len() != n {
                 return Err(format!(
@@ -1116,6 +1146,11 @@ impl Comp {
             }
             Tipo::Potenciometro => ["extremo A", "cursor", "extremo B"][i.min(2)].into(),
             Tipo::Capacitor => format!("terminal {}", i + 1),
+            Tipo::Dip => format!(
+                "posición {}, fila {}",
+                i % 4 + 1,
+                if i < 4 { "e" } else { "f" }
+            ),
             Tipo::Pulsador => format!("contacto {}", i + 1),
             Tipo::Etiqueta => format!("red «{}»", self.red()),
             Tipo::Cable => format!("extremo {}", i + 1),
@@ -1238,6 +1273,42 @@ impl Circuito {
                     c.id
                 ));
             }
+            if c.tipo == Tipo::Dip {
+                let filas: Vec<(u8, i32, u8)> = c
+                    .pines
+                    .iter()
+                    .filter_map(|p| match Hole::parse(p) {
+                        Some(Hole::Main { board, row, col }) => Some((row, col, board)),
+                        _ => None,
+                    })
+                    .collect();
+                let fila = |r: u8| filas.iter().filter(|x| x.0 == r).count();
+                if filas.len() != 8 || fila(4) != 4 || fila(5) != 4 {
+                    errs.push(format!(
+                        "{}: el bloque DIP necesita 8 orificios principales: 4 en la fila e y 4 en la fila f.",
+                        c.id
+                    ));
+                } else {
+                    let board = filas[0].2;
+                    let col = filas.iter().map(|x| x.1).min().unwrap_or(1);
+                    let bien = filas.iter().all(|x| x.2 == board)
+                        && (0..4).all(|k| filas[k].1 == col + k as i32)
+                        && (0..4).all(|k| filas[4 + k].1 == col + k as i32);
+                    if !bien {
+                        errs.push(format!(
+                            "{}: las patas del bloque DIP deben ser las mismas 4 columnas en la fila e y en la f, en la misma placa.",
+                            c.id
+                        ));
+                    }
+                    if col + 3 > self.columnas {
+                        errs.push(format!(
+                            "{}: el bloque DIP no cabe; muévelo a la columna {} o antes.",
+                            c.id,
+                            self.columnas - 3
+                        ));
+                    }
+                }
+            }
             match c.holes() {
                 Err(e) => errs.push(e),
                 Ok(hs) => {
@@ -1314,9 +1385,7 @@ pub const CAP_VALS: &[f64] = &[0.1, 1.0, 10.0, 100.0, 470.0, 1000.0, 4700.0];
 pub const AMPS: &[f64] = &[0.1, 0.5, 1.0, 2.0, 3.0];
 
 pub fn fmt_faradios(uf: f64) -> String {
-    if uf >= 1000.0 {
-        format!("{:.0} µF", uf)
-    } else if uf >= 10.0 {
+    if uf >= 10.0 {
         format!("{:.0} µF", uf)
     } else {
         format!("{uf:.1} µF")
@@ -1543,6 +1612,12 @@ nombre / cerrado / presionado / posicion / carpeta)
     pines = [ánodo (+, pata larga), cátodo (-)]. Colores: {leds}.
     Pon siempre una resistencia en serie (220 a 1000 ohmios).
 - {{"id":"S1","tipo":"interruptor","cerrado":false,"pines":["h3","h5"]}}
+    Interruptor suelto de 2 patas (piezas antiguas).
+- {{"id":"SW1","tipo":"dip","posiciones":[true,false,false,false],"pines":["e5","e6","e7","e8","f5","f6","f7","f8"]}}
+    Bloque DIP de 4 interruptores, como el de las prácticas: cruza el canal central.
+    pines = las 4 patas de la fila e y luego las 4 de la fila f, en las mismas columnas.
+    posiciones = estado ON/OFF de cada interruptor (1 a 4, de izquierda a derecha).
+    Cada posición cerrada une eN con fN; así una entrada sube a la mitad de arriba.
 - {{"id":"P1","tipo":"potenciometro","valor":10000,"posicion":0.5,"pines":["a5","a6","a7"]}}
     pines = [extremo A, cursor, extremo B]. posicion va de 0 a 1.
 - {{"id":"B1","tipo":"pulsador","presionado":false,"pines":["h3","h5"]}}
@@ -1582,7 +1657,7 @@ ETIQUETAS (la forma cómoda de conectar chips en varias placas)
 - Para unir la red GND al negativo, pon una etiqueta "GND" en un orificio del riel b-.
 
 REGLAS PARA QUE FUNCIONE
-- Ids únicos: F, R, C, D, S, W, U, DS, L seguidos de un número.
+- Ids únicos: F, R, C, D, S, SW, W, U, DS, L seguidos de un número.
 - Conecta la fuente a los rieles y lleva + y - con cables a donde haga falta.
 - Una entrada de chip con un interruptor necesita una resistencia de 10000 ohmios
   hacia el - (pull-down) para no quedar "al aire" cuando el interruptor está abierto.
